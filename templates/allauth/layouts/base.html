@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% comment %}
+  Все страницы allauth (вход, регистрация, подтверждение email, сброс пароля)
+  встраиваются в общий макет сайта. Внешний вид элементов — в allauth/elements/*.
+  Блоки extra_head / extra_body совпадают по именам с base.html.
+{% endcomment %}
+{% block title %}{% block head_title %}{% endblock head_title %}{% endblock %}
+{% block page %}
+  <div class="mx-auto w-full max-w-md">
+    <a href="{% url 'core:home' %}" class="mb-4 block no-underline hover:no-underline">{% include "includes/logo_main.html" with cls="h-[120px]" %}</a>
+    <div class="card">
+      {% block body %}{% block content %}{% endblock content %}{% endblock body %}
+    </div>
+  </div>
+{% endblock %}

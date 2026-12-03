@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Новый сотрудник" %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:staff' %}" class="text-sm">← {% translate "Сотрудники" %}</a>
+<h1 class="mt-2">{% translate "Новый сотрудник" %}</h1>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Email сразу считается подтверждённым. При первом входе сотрудник ещё раз введёт пароль и подключит приложение-аутентификатор." %}</p>
+<form method="post" class="card mt-4 max-w-2xl" autocomplete="off">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" with form=form %}
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    {% for field in form %}{% include "includes/field.html" with field=field %}{% endfor %}
+  </div>
+  <button type="submit" class="btn btn-primary">{% translate "Добавить" %}</button>
+</form>
+{% endblock %}

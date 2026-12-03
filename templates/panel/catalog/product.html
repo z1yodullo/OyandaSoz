@@ -1,0 +1,56 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% if product %}{{ product.name }}{% else %}{% translate "Новый товар" %}{% endif %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:catalog_products' %}{% if product %}?category={{ product.category_id }}{% endif %}" class="text-sm">← {% translate "Товары справочника" %}</a>
+<h1 class="mt-2">{% if product %}{{ product.name }}{% else %}{% translate "Новый товар" %}{% endif %}</h1>
+{% if not can_edit %}<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% ui_icon "lock" "size-4" %} {% translate "Только просмотр." %}</p>{% endif %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <form method="post" class="card lg:col-span-2">
+    {% csrf_token %}
+    {% include "includes/form_errors.html" with form=form %}
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      {% for field in form %}{% include "includes/field.html" with field=field %}{% endfor %}
+    </div>
+    <p class="field-help mb-4">{% translate "Одна единица измерения на товар. «Запрос для фото» — по-английски, варианты через «|»; «ID фото» — вручную подобранные снимки Openverse." %}</p>
+    {% if can_edit %}<button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>{% endif %}
+  </form>
+
+  {% if product %}
+  <section class="card" aria-labelledby="grades-title">
+    <h2 id="grades-title" class="text-xl">{% translate "Марки / сорта" %}</h2>
+    {% if grades %}
+      <ul class="mt-3 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+        {% for g in grades %}
+          <li class="flex items-center justify-between gap-2 py-2">
+            <span class="{% if not g.is_active %}text-slate-600 line-through dark:text-slate-400{% endif %}">{{ g.name }}</span>
+            {% if can_edit %}
+              <form method="post" action="{% url 'panel:catalog_grade_toggle' g.pk %}"
+                    {% if g.is_active %}data-confirm="{% blocktranslate with name=g.name %}Скрыть марку «{{ name }}»? Карточки дилеров с ней пропадут из каталога.{% endblocktranslate %}" data-confirm-danger{% endif %}>
+                {% csrf_token %}
+                <button type="submit" class="text-sm text-brand-700 dark:text-brand-400">{% if g.is_active %}{% translate "Скрыть" %}{% else %}{% translate "Вернуть" %}{% endif %}</button>
+              </form>
+            {% elif not g.is_active %}{% badge _("скрыта") "slate" %}{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Марок нет — подойдёт любая." %}</p>
+    {% endif %}
+    {% if can_edit %}
+      <form method="post" action="{% url 'panel:catalog_grade_add' product.pk %}" class="mt-4">
+        {% csrf_token %}
+        <div class="grid grid-cols-3 gap-2">
+          <div class="field col-span-2 mb-0"><label for="g-name" class="field-label">{% translate "Новая марка" %}</label><input id="g-name" name="name" maxlength="100" required></div>
+          <div class="field mb-0"><label for="g-order" class="field-label">{% translate "Порядок" %}</label><input id="g-order" name="order" type="number" min="0" value="0"></div>
+        </div>
+        <button type="submit" class="btn btn-secondary mt-3">+ {% translate "Добавить марку" %}</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

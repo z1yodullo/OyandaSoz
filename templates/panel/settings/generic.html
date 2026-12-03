@@ -1,0 +1,23 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+{# Общая страница настроек-синглтона: title, intro, groups [(заголовок, [поля])] #}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% include "panel/settings/_tabs.html" %}
+{% if intro %}<p class="mt-4 text-sm text-slate-600 dark:text-slate-400">{{ intro }}</p>{% endif %}
+<form method="post" class="mt-4 space-y-4">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" with form=form %}
+  {% for group_title, fields in groups %}
+    <fieldset class="card">
+      <legend class="px-1 text-base font-semibold">{{ group_title }}</legend>
+      <div class="mt-2 grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
+        {% for field in fields %}{% include "includes/field.html" with field=field %}{% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,31 @@
+# Режим разработки: код монтируется в контейнеры, сервер перезапускается при правках,
+# CSS пересобирается при изменении шаблонов.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+services:
+  web:
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    volumes:
+      - .:/app
+      - media:/app/media
+      - private_media:/app/private_media
+
+  celery_worker:
+    volumes:
+      - .:/app
+      - media:/app/media
+      - private_media:/app/private_media
+
+  celery_beat:
+    volumes:
+      - .:/app
+
+  tailwind:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      # node_modules внутри контейнера (нативные бинарники Tailwind под Linux)
+      - /app/node_modules
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npm run build:vendor && npm run watch:css"]
+    tty: true

@@ -1,0 +1,10 @@
+{% load i18n %}{% comment %}
+  Картинка товара: фото дилера > картинка-пример справочника (с пометкой) > SVG-заглушка.
+  {% include "includes/listing_image.html" with img=listing.display_image alt=listing.title cls="size-full object-cover" full=False %}
+{% endcomment %}
+<div class="relative size-full">
+  <img src="{% if full %}{{ img.full_url }}{% else %}{{ img.url }}{% endif %}" alt="{{ alt }}" loading="lazy" class="{{ cls|default:'size-full object-cover' }}">
+  {% if img.is_example %}
+    <span class="pointer-events-none absolute bottom-1 left-1 rounded bg-black/55 px-1.5 py-0.5 text-[10px] leading-tight font-medium text-white">{% translate "Фото для примера" %}</span>
+  {% endif %}
+</div>

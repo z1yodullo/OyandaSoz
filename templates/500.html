@@ -1,0 +1,25 @@
+{% load static i18n %}<!DOCTYPE html>
+{% comment %}
+  Страница 500 — самостоятельная: при ошибке сервера контекст-процессоры не выполняются
+  (нет пользователя, SITE_NAME), поэтому base.html не наследуем. Тема — только из localStorage.
+{% endcomment %}
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% include "includes/theme_head.html" %}
+  <title>{% translate "Ошибка на сервере" %} · OyandaSoz</title>
+  {% include "includes/fonts.html" %}
+  <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+  <link rel="icon" href="{% static 'img/icons/favicon.ico' %}" sizes="any">
+</head>
+<body class="flex min-h-dvh items-center justify-center p-4">
+  <div class="card w-full max-w-lg py-10 text-center">
+    {% include "includes/logo_main.html" with cls="h-[120px]" %}
+    <p class="mt-6 font-display text-5xl font-bold text-brand-700 dark:text-brand-400">500</p>
+    <h1 class="mt-2">{% translate "Что-то пошло не так" %}</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">{% translate "Мы уже знаем об ошибке. Обновите страницу через минуту." %}</p>
+    <a href="/" class="btn btn-primary mt-6">{% translate "На главную" %}</a>
+  </div>
+</body>
+</html>

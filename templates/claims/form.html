@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Претензия по заказу" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'orders:detail' order.pk %}" class="text-sm">← {% translate "Заказ" %} {{ order.number }}</a>
+  <h1 class="mt-2">{% translate "Претензия по заказу" %} {{ order.number }}</h1>
+  <p class="mt-1 text-slate-600 dark:text-slate-400">{{ order.title }} · {{ order.quantity|floatformat:"-2" }} {{ order.unit_name }}{% if deadline %} · {% blocktranslate with d=deadline|date:"d.m.Y" %}подать можно до {{ d }}{% endblocktranslate %}{% endif %}</p>
+  <form method="post" enctype="multipart/form-data" class="card mt-4">
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.kind %}
+    {% include "includes/field.html" with field=form.description %}
+    {% include "includes/field.html" with field=form.photos %}
+    <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Претензию рассматривает наш менеджер. Дилер увидит описание и фото, но не ваши данные." %}</p>
+    <button type="submit" class="btn btn-primary">{% translate "Отправить претензию" %}</button>
+  </form>
+</div>
+{% endblock %}

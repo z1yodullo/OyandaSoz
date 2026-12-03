@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load i18n accounts_tags %}
+
+{% block title %}{% translate "Верификация" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <div class="mb-4 flex items-center justify-between gap-2">
+    <h1 class="page-title mb-0">{% translate "Верификация" %}</h1>
+    {% verification_badge role_profile %}
+  </div>
+
+  {% if role_profile.verification_status == "rejected" %}
+    <div class="alert alert-error">
+      <p class="font-medium">{% translate "Документы отклонены" %}</p>
+      <p class="mt-1">{{ role_profile.rejection_reason|linebreaksbr }}</p>
+      <p class="mt-1">{% translate "Исправьте данные и отправьте документы ещё раз." %}</p>
+    </div>
+  {% endif %}
+
+  {% if form %}
+    <div class="card">
+      <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">
+        {% if user.is_supplier %}
+          {% translate "Нужны фото разворота паспорта и селфи с паспортом в руке. Если вы работаете на фирму — ещё данные фирмы. Администратор сверит документы вручную." %}
+        {% else %}
+          {% translate "Нужны свидетельство о госрегистрации (ИП/ООО), ИНН, адрес и фото склада. Название и ИНН в анкете должны совпадать со свидетельством. После проверки документов ваши товары появятся в каталоге. Значок «Проверенный дилер» выдаётся после выезда нашего сотрудника на склад." %}
+        {% endif %}
+        {% translate "Документы видят только администраторы платформы." %}
+      </p>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include "includes/form_errors.html" %}
+
+        {% if user.is_supplier %}
+          {% include "includes/field.html" with field=form.work_type %}
+          <div id="company-fields">
+            {% include "includes/field.html" with field=form.company_name %}
+            {% include "includes/field.html" with field=form.company_inn %}
+            {% include "includes/field.html" with field=form.company_address %}
+          </div>
+          {% include "includes/field.html" with field=form.phone %}
+          <h2 class="mt-2 mb-3 text-xl">{% translate "Паспорт" %}</h2>
+          {% include "includes/field.html" with field=form.passport_full_name %}
+          <div class="grid gap-x-4 sm:grid-cols-2">
+            {% include "includes/field.html" with field=form.passport_number %}
+            {% include "includes/field.html" with field=form.passport_expires_at %}
+          </div>
+          {% include "includes/field.html" with field=form.passport_files %}
+          {% include "includes/field.html" with field=form.selfie_files %}
+        {% else %}
+          {% include "includes/field.html" with field=form.legal_form %}
+          {% include "includes/field.html" with field=form.company_name %}
+          {% include "includes/field.html" with field=form.inn %}
+          {% include "includes/field.html" with field=form.warehouse_address %}
+          {% include "includes/field.html" with field=form.district %}
+          {% include "includes/field.html" with field=form.phone %}
+          {% include "includes/field.html" with field=form.registration_files %}
+          {% include "includes/field.html" with field=form.inn_files %}
+          {% include "includes/field.html" with field=form.warehouse_photos %}
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary btn-block sm:w-auto">{% translate "Отправить на проверку" %}</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="card">
+      {% if role_profile.is_verified %}
+        <p>{% translate "Ваши документы подтверждены." %}</p>
+        {% if user.is_supplier and role_profile.passport_expires_at %}
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Паспорт действителен до" %} {{ role_profile.passport_expires_at|date:"d.m.Y" }}. {% translate "Когда срок истечёт, верификацию нужно будет пройти заново." %}</p>
+        {% endif %}
+        {% if user.is_dealer %}
+          {% if role_profile.is_trusted %}
+            <p class="mt-2">{% trusted_badge %}</p>
+          {% else %}
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Значок «Проверенный дилер» выдаётся после выезда нашего сотрудника на склад." %}</p>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        <p>{% translate "Документы отправлены и ждут проверки." %}</p>
+        {% if role_profile.submitted_at %}
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Отправлено" %}: {{ role_profile.submitted_at|date:"d.m.Y H:i" }}</p>
+        {% endif %}
+      {% endif %}
+      <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Чтобы изменить данные, напишите нашей команде." %}</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_body %}
+{% if form and user.is_supplier %}
+<script nonce="{{ request.csp_nonce }}">
+  // Поля фирмы показываем только при выборе «Работаю на фирму»
+  (function () {
+    const block = document.getElementById("company-fields");
+    const radios = document.querySelectorAll('input[name="work_type"]');
+    function sync() {
+      const checked = document.querySelector('input[name="work_type"]:checked');
+      block.hidden = !checked || checked.value !== "company";
+    }
+    radios.forEach((r) => r.addEventListener("change", sync));
+    sync();
+  })();
+</script>
+{% endif %}
+{% endblock %}

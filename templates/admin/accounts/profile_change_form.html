@@ -1,0 +1,64 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls accounts_tags %}
+
+{% block object-tools-items %}
+  {% if original %}
+    {% if can_review %}
+      <li><a href="{% url opts|admin_urlname:'reject' original.pk %}" style="background:#b91c1c">✖ {% translate "Отклонить" %}</a></li>
+    {% endif %}
+    {% if can_manage_badge %}
+      <li>
+        {% if original.is_trusted %}
+          <form method="post" action="{% url opts|admin_urlname:'untrust' original.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="button" style="border-radius:15px;padding:4px 12px;border:0;cursor:pointer">{% translate "Снять значок «Проверенный дилер»" %}</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
+
+{% block after_field_sets %}
+  {% if original %}
+    <fieldset class="module aligned">
+      <h2>{% translate "Документы" %}</h2>
+      {% if not can_view_documents %}
+        <div class="form-row">{% translate "У вас нет права просматривать документы верификации." %}</div>
+      {% else %}
+        {% for doc in documents %}
+          <div class="form-row" style="display:flex;gap:16px;align-items:center">
+            {% private_doc_url doc as doc_url %}
+            {% if doc.is_image %}
+              <a href="{{ doc_url }}" target="_blank" rel="noopener"><img src="{{ doc_url }}" alt="" style="max-height:120px;max-width:180px;border:1px solid #ddd;border-radius:4px"></a>
+            {% else %}
+              <a href="{{ doc_url }}" target="_blank" rel="noopener">📄 PDF</a>
+            {% endif %}
+            <div>
+              <strong>{{ doc.get_doc_type_display }}</strong><br>
+              <span style="color:var(--body-quiet-color)">{{ doc.uploaded_at|date:"d.m.Y H:i" }} · {{ doc.original_name }}</span>
+            </div>
+          </div>
+        {% empty %}
+          <div class="form-row">{% translate "Документы не загружены." %}</div>
+        {% endfor %}
+      {% endif %}
+    </fieldset>
+    {% if can_review or can_grant_badge %}
+      <fieldset class="module aligned">
+        <h2>{% translate "Решение" %}</h2>
+        <div class="form-row" style="display:flex;gap:12px;flex-wrap:wrap">
+          {% if can_review %}
+            <input type="submit" name="_approve" class="default" value="✔ {% translate 'Сохранить и подтвердить верификацию' %}">
+          {% endif %}
+          {% if can_grant_badge %}
+            <input type="submit" name="_trust" class="default" value="✅ {% translate 'Сохранить и выдать значок «Проверенный дилер»' %}">
+          {% endif %}
+        </div>
+        <div class="form-row help">{% translate "Сначала отметьте все пункты чек-листа — иначе подтверждение не пройдёт." %}</div>
+      </fieldset>
+    {% endif %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

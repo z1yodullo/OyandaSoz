@@ -1,0 +1,8 @@
+{% load i18n panel_tags %}{# Заголовок колонки с сортировкой. Параметры: state (ListState), key, label, align #}
+<th scope="col" class="px-3 py-2 font-medium {% if align == 'right' %}text-right{% endif %}"
+    {% if state.sort_key == key %}aria-sort="{% if state.descending %}descending{% else %}ascending{% endif %}"{% endif %}>
+  <a href="{% sort_url state key %}" class="inline-flex items-center gap-1 text-slate-700 no-underline hover:text-brand-700 hover:no-underline dark:text-slate-300 dark:hover:text-brand-400">
+    {{ label }}
+    {% if state.sort_key == key %}<span aria-hidden="true">{% if state.descending %}↓{% else %}↑{% endif %}</span>{% endif %}
+  </a>
+</th>

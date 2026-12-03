@@ -1,0 +1,8 @@
+{% load allauth %}
+{% if attrs.form.non_field_errors %}
+  <div class="alert alert-error">{% for error in attrs.form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+{% endif %}
+<form method="{{ attrs.method }}"{% if attrs.action %} action="{{ attrs.action }}"{% endif %} class="mt-2">
+  {% slot body %}{% endslot %}
+  <div class="mt-4 flex flex-col gap-2">{% slot actions %}{% endslot %}</div>
+</form>

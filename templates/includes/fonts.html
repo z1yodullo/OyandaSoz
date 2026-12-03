@@ -1,0 +1,9 @@
+{% comment %}
+  Шрифты (Google Fonts): заголовки — Montserrat 600/700, текст — Source Sans 3 400/600/700.
+  Кириллица и cyrillic-ext (таджикские ҳ ҷ ӣ ӯ қ ғ): API css2 отдаёт наборы через unicode-range, браузер
+  скачивает только нужные; subset= оставлен для явности. display=swap — текст виден сразу системным шрифтом.
+  CSP разрешает fonts.googleapis.com (style-src) и fonts.gstatic.com (font-src).
+{% endcomment %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&amp;family=Source+Sans+3:wght@400;600;700&amp;subset=cyrillic,cyrillic-ext&amp;display=swap">

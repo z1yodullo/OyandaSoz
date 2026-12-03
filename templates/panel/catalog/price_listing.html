@@ -1,0 +1,39 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "История цены" %}: {{ listing.title }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:prices' %}?product={{ listing.product_id }}" class="text-sm">← {% translate "История цен" %}</a>
+<h1 class="mt-2">{{ listing.title }}</h1>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ listing.dealer }} · <a href="{% url 'listings:detail' listing.pk %}">{% translate "карточка товара" %}</a></p>
+
+<form method="get" class="mt-3 flex items-end gap-2">
+  <div class="field mb-0"><label for="d" class="field-label">{% translate "Период, дней" %}</label>
+    <select id="d" name="days">{% for d in periods %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <button type="submit" class="btn btn-secondary">{% translate "Показать" %}</button>
+</form>
+
+<div class="card mt-4">{% include "includes/line_chart.html" with chart=chart chart_id="listing-price" %}</div>
+
+<section class="card mt-4" aria-labelledby="changes-title">
+  <h2 id="changes-title" class="text-xl">{% translate "Изменения" %}</h2>
+  <div class="mt-3 overflow-x-auto">
+    <table class="table w-full text-sm">
+      <thead><tr><th scope="col" class="text-left">{% translate "Когда" %}</th><th scope="col" class="text-left">{% translate "Причина" %}</th>
+        {% if dealer_prices %}<th scope="col" class="text-right">{% translate "Цена дилера" %}</th>{% endif %}<th scope="col" class="text-right">{% translate "Наша цена" %}</th><th scope="col" class="text-left">{% translate "Кто" %}</th></tr></thead>
+      <tbody>
+        {% for c in changes %}
+          <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+            <td class="whitespace-nowrap">{{ c.changed_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ c.get_reason_display }}</td>
+            {% if dealer_prices %}<td class="num whitespace-nowrap text-right">{% if c.old_price and c.old_price != c.new_price %}{{ c.old_price|money }} → {% endif %}{{ c.new_price|money }}</td>{% endif %}
+            <td class="num text-right">{{ c.client_price|money }}</td>
+            <td>{% if c.changed_by %}{{ c.changed_by.get_full_name|default:c.changed_by.email }}{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="text-slate-600 dark:text-slate-400">{% translate "Изменений нет." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

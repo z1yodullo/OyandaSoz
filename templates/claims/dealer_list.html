@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Претензии" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Претензии по вашим товарам" %}</h1>
+<p class="mt-1 text-slate-600 dark:text-slate-400">{% translate "Добавьте объяснение — менеджер учтёт его при решении. Претензия по вашей вине снижает надёжность (trust score)." %}</p>
+{% if page.object_list %}
+  <ul class="mt-4 space-y-2">
+    {% for claim in page %}
+      <li><a href="{% url 'claims:dealer_detail' claim.pk %}" class="card card-hover flex items-start justify-between gap-2 text-slate-900 no-underline hover:no-underline dark:text-slate-100">
+        <span><span class="font-semibold">{{ claim.number }} · {{ claim.get_kind_display }}</span>
+          <span class="block text-sm text-slate-600 dark:text-slate-400">{% translate "Заказ" %} {{ claim.order.number }} · {{ claim.order.title }} · {{ claim.created_at|date:"d.m.Y" }}</span></span>
+        {% include "claims/_status.html" %}</a></li>
+    {% endfor %}
+  </ul>
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="card mt-4 text-center text-slate-600 dark:text-slate-400">{% translate "Претензий по вашим товарам нет." %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  <li>
+    <form method="post" action="{% url 'admin:catalog_catalogimage_generate_missing' %}" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="button" style="border-radius:15px;padding:4px 12px;border:0;cursor:pointer;background:#15803d;color:#fff">
+        {% blocktranslate with n=img_bulk_limit %}Сгенерировать недостающие (до {{ n }}){% endblocktranslate %}
+      </button>
+    </form>
+  </li>
+  {{ block.super }}
+{% endblock %}
+
+{% block content %}
+  {# сводка над списком (в unfold нет блока content_title) #}
+  <div class="mb-4 rounded-default border border-base-200 p-4 text-sm dark:border-base-800">
+    {% if img_configured %}
+      <p>{% translate "Провайдер" %}: <strong>{{ img_provider }}</strong>{% if not img_paid %} ({% translate "бесплатно, фото со свободной лицензией" %}){% endif %}.
+         {% translate "Запросов в этом месяце" %}: {% translate "успешно" %} <strong>{{ img_month_ok }}</strong>, {% translate "ошибок" %} {{ img_month_failed }}.
+         {% if img_paid %}{% translate "Платных" %}: <strong>{{ img_month_total }}</strong>{% if img_limit %} {% translate "из" %} {{ img_limit }}{% endif %}.{% endif %}</p>
+    {% else %}
+      <p>{% translate "Провайдер не настроен — вместо картинок сохраняются SVG-заглушки." %}</p>
+    {% endif %}
+    <p>{% translate "Позиций без картинки" %}: <strong>{{ img_missing }}</strong>.
+       {% translate "Фото дилера всегда показывается вместо картинки-примера." %}</p>
+  </div>
+  {{ block.super }}
+{% endblock %}

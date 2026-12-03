@@ -1,0 +1,51 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Чаты" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Чаты с клиентами" %}</h1>
+
+<form method="get" class="card mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+  <div class="flex-1">
+    <label for="c-q" class="field-label">{% translate "Поиск" %}</label>
+    <input id="c-q" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Имя, email, телефон' %}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <div>
+    <label for="c-kind" class="field-label">{% translate "Кто" %}</label>
+    <select id="c-kind" name="kind" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>
+      {% for code, label in kinds %}<option value="{{ code }}"{% if kind == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="unread" value="1"{% if request.GET.unread %} checked{% endif %} class="size-5"> {% translate "Только непрочитанные" %}</label>
+  <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="mine" value="1"{% if request.GET.mine %} checked{% endif %} class="size-5"> {% translate "Мои" %}</label>
+  <button type="submit" class="btn btn-primary">{% translate "Показать" %}</button>
+</form>
+
+{% if page.object_list %}
+  <ul class="card mt-4 divide-y divide-slate-200 p-0 dark:divide-slate-700">
+    {% for c in page %}
+      <li>
+        <a href="{% url 'panel:chat_detail' c.pk %}" class="flex items-center justify-between gap-3 px-4 py-3 no-underline hover:bg-slate-50 hover:no-underline dark:hover:bg-slate-900">
+          <span class="min-w-0">
+            <span class="block truncate {% if c.pk in unread_ids %}font-bold{% else %}font-medium{% endif %} text-slate-900 dark:text-slate-100">{{ c.client.get_full_name|default:c.client.email }}</span>
+            <span class="block text-xs text-slate-600 dark:text-slate-400">{{ c.get_kind_display }} · {{ c.last_message_at|date:"d.m.Y H:i" }}{% if c.assigned_to %} · {{ c.assigned_to.get_full_name|default:c.assigned_to.email }}{% else %} · {% translate "без ответственного" %}{% endif %}</span>
+          </span>
+          {% if c.pk in unread_ids %}{% badge _("новое") "red" %}{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="mt-4 flex items-center justify-between text-sm">
+      {% if page.has_previous %}<a class="btn btn-secondary" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}kind={{ kind }}&amp;page={{ page.previous_page_number }}">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+      <span class="text-slate-600 dark:text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-secondary" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}kind={{ kind }}&amp;page={{ page.next_page_number }}">{% translate "Дальше" %} →</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  {% translate "Диалогов нет" as t %}{% translate "Когда клиент напишет в чат, диалог появится здесь, а вы получите уведомление." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

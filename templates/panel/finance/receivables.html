@@ -1,0 +1,44 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Дебиторка" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Финансы" %}</h1>
+{% include "panel/finance/_tabs.html" %}
+<p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% if all_cash %}{% translate "Все заказы." %}{% else %}{% translate "Только ваши заказы." %}{% endif %} {% translate "Сроки: предоплата — после согласования, остаток — после доставки (настройки суперадмина)." %}</p>
+
+<div class="mt-4 grid gap-3 sm:grid-cols-2">
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Клиенты должны всего" %}</p><p class="font-display num-accent text-2xl">{{ total|money }}</p></div>
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Из них просрочено" %}</p><p class="font-display num text-2xl {% if overdue %}text-danger dark:text-red-300{% endif %}">{{ overdue|money }}</p></div>
+</div>
+
+{% for g in groups %}
+  <section class="card mt-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="text-xl">{{ g.name }}</h2>
+      <p class="num">{{ g.total|money }}{% if g.overdue %} · <span class="text-danger dark:text-red-300">{% translate "просрочено" %} {{ g.overdue|money }}</span>{% endif %}</p>
+    </div>
+    <div class="mt-2 overflow-x-auto">
+      <table class="table w-full text-sm">
+        <thead><tr><th scope="col" class="text-left">{% translate "Заказ" %}</th><th scope="col" class="text-left">{% translate "Статус" %}</th><th scope="col" class="text-right">{% translate "Должен" %}</th>
+          <th scope="col" class="text-left">{% translate "Срок" %}</th><th scope="col" class="text-right">{% translate "Просрочено" %}</th></tr></thead>
+        <tbody>
+          {% for r in g.rows %}
+            <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+              <td><a href="{% url 'panel:order_detail' r.order.pk %}">{{ r.order.number }}</a> <span class="text-slate-600 dark:text-slate-400">{{ r.order.title }}</span></td>
+              <td>{% order_status_badge r.order.status %}</td>
+              <td class="num text-right">{{ r.due|money }}</td>
+              <td>{% if r.due_date %}{{ r.due_date|date:"d.m.Y" }}{% else %}<span class="text-slate-600 dark:text-slate-400">{% translate "после доставки" %}</span>{% endif %}</td>
+              <td class="num text-right">{% if r.overdue %}<span class="text-danger dark:text-red-300">{{ r.overdue|money }} · {{ r.overdue_days }} {% translate "дн." %}</span>{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% empty %}
+  {% translate "Долгов нет" as t1 %}{% translate "Все клиенты рассчитались по заказам." as t2 %}
+  {% include "panel/includes/empty.html" with title=t1 text=t2 %}
+{% endfor %}
+{% endblock %}

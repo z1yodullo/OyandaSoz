@@ -1,0 +1,110 @@
+{% extends "panel/base.html" %}
+{% load i18n humanize panel_tags %}
+
+{% block title %}{% translate "Главная" %}{% endblock %}
+
+{% block content %}
+{% if ops_problem %}
+  <div class="alert alert-error mb-4 flex gap-2" role="alert">{% ui_icon "warning" "size-5" %}<span><strong>{% translate "Сбой" %}:</strong> {{ ops_problem }}</span></div>
+{% endif %}
+<div class="flex flex-wrap items-end justify-between gap-2">
+  <div>
+    <h1>{% blocktranslate with name=user.first_name|default:user.email %}Здравствуйте, {{ name }}{% endblocktranslate %}</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-400">{% now "l, j E Y" %}</p>
+  </div>
+</div>
+
+{# --- Нужно сделать сейчас --- #}
+{% if cards %}
+<section class="mt-5" aria-labelledby="todo-title">
+  <h2 id="todo-title" class="text-xl">{% translate "Нужно сделать сейчас" %}</h2>
+  <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    {% for card in cards %}
+      <a href="{{ card.url }}" class="card flex items-start gap-4 no-underline transition hover:no-underline hover:shadow-md">
+        <span data-counter-value="{{ card.key }}"
+              class="min-w-12 rounded-xl px-2 py-1 text-center font-display text-2xl font-bold tabular-nums
+                     {% if card.tone == 'amber' %}bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300
+                     {% elif card.tone == 'green' %}bg-brand-green-100 text-brand-green-800 dark:bg-brand-green-400/15 dark:text-brand-green-300
+                     {% elif card.tone == 'red' %}bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300
+                     {% else %}bg-brand-100 text-brand-800 dark:bg-brand-400/15 dark:text-brand-300{% endif %}">{{ card.count }}</span>
+        <span class="min-w-0">
+          <span class="block font-semibold text-slate-900 dark:text-slate-100">{{ card.title }}</span>
+          <span class="mt-0.5 block text-sm text-slate-600 dark:text-slate-400">{{ card.hint }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# --- Цифры за период --- #}
+<section class="mt-8" aria-labelledby="stats-title">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="stats-title" class="text-xl">{% translate "Цифры" %}</h2>
+    <nav class="inline-flex rounded-lg border border-slate-300 bg-white p-0.5 text-sm dark:border-slate-600 dark:bg-slate-800" aria-label="{% translate 'Период' %}">
+      {% for key, label in periods.items %}
+        <a href="?period={{ key }}" class="rounded-md px-3 py-1.5 no-underline hover:no-underline {% if key == period %}bg-brand-500 text-slate-900 dark:bg-brand-400 dark:text-slate-900{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700{% endif %}"
+           {% if key == period %}aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {% if stats.orders_total is not None %}
+      <div class="card">
+        <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Заказов" %}</p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ stats.orders_total|intcomma }}</p>
+      </div>
+    {% endif %}
+    {% if stats.revenue is not None %}
+      <div class="card">
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          {% translate "Наш доход" %}
+          {% translate "Наценка по заказам, созданным в периоде (без отменённых и без доставки)" as tip %}{% include "panel/includes/hint.html" with text=tip %}
+        </p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ stats.revenue|floatformat:"0g" }} <span class="text-base font-medium">{% translate "сом." %}</span></p>
+      </div>
+    {% endif %}
+    {% if stats.cash_in is not None %}
+      <div class="card">
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          {% translate "Принято наличными" %}
+          {% translate "Предоплаты и остатки от клиентов по дате платежа" as tip %}{% include "panel/includes/hint.html" with text=tip %}
+        </p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ stats.cash_in|floatformat:"0g" }} <span class="text-base font-medium">{% translate "сом." %}</span></p>
+      </div>
+    {% endif %}
+    {% if stats.new_suppliers is not None %}
+      <div class="card">
+        <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Новые пользователи" %}</p>
+        <p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ stats.new_suppliers|add:stats.new_dealers }}</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">{% blocktranslate with s=stats.new_suppliers d=stats.new_dealers %}снабженцев {{ s }} · дилеров {{ d }}{% endblocktranslate %}</p>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if stats.orders_by_status %}
+    <div class="card mt-3">
+      <h3 class="text-sm">{% translate "Заказы по статусам" %}</h3>
+      <ul class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {% for status, label, n in stats.orders_by_status %}
+          <li class="flex items-center gap-2">{% order_status_badge status %}<span class="font-semibold tabular-nums">{{ n }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+
+{# --- Графики: одна серия на график, без второй оси --- #}
+{% if chart_orders or chart_revenue %}
+<section class="mt-8 grid gap-4 {% if chart_revenue %}xl:grid-cols-2{% endif %}" aria-label="{% translate 'Графики за 30 дней' %}">
+  {% if chart_orders %}{% include "panel/includes/bar_chart.html" with chart=chart_orders kind="orders" %}{% endif %}
+  {% if chart_revenue %}{% include "panel/includes/bar_chart.html" with chart=chart_revenue kind="revenue" %}{% endif %}
+</section>
+{% endif %}
+
+{% if not cards and stats.orders_total is None and stats.new_suppliers is None %}
+  {% translate "Для вашей роли здесь пока ничего нет" as t %}{% translate "Разделы, доступные вам, — в меню. Если нужен доступ к другим разделам, обратитесь к суперадмину." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

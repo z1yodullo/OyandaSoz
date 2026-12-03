@@ -1,0 +1,40 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Сотрудники" %}{% endblock %}
+
+{% block content %}
+{% include "panel/settings/_tabs.html" %}
+
+<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+  <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Менеджер — заказы, платежи, чаты. Модератор — верификация, справочник, блокировка. Суперадмин — всё." %}</p>
+  <a href="{% url 'panel:staff_new' %}" class="btn btn-primary">+ {% translate "Сотрудник" %}</a>
+</div>
+
+<div class="card mt-3 overflow-x-auto p-0">
+  <table class="w-full min-w-[40rem] text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+      <tr>
+        <th scope="col" class="px-3 py-2 font-medium">{% translate "Сотрудник" %}</th>
+        <th scope="col" class="px-3 py-2 font-medium">{% translate "Роль" %}</th>
+        <th scope="col" class="px-3 py-2 font-medium">{% translate "2FA" %}</th>
+        <th scope="col" class="px-3 py-2 font-medium">{% translate "Последний вход" %}</th>
+        <th scope="col" class="px-3 py-2 font-medium">{% translate "Доступ" %}</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+      {% for row in rows %}
+        {% with u=row.user %}
+        <tr>
+          <td class="px-3 py-2"><a href="{% url 'panel:staff_detail' u.pk %}" class="font-medium">{{ u.get_full_name|default:u.email }}</a><span class="block text-xs text-slate-600 dark:text-slate-400">{{ u.email }}</span></td>
+          <td class="px-3 py-2">{{ row.role }}</td>
+          <td class="px-3 py-2">{% if row.mfa %}{% badge _("включена") "green" %}{% else %}{% badge _("не подключена") "amber" %}{% endif %}</td>
+          <td class="whitespace-nowrap px-3 py-2">{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
+          <td class="px-3 py-2">{% if u.is_active %}{% badge _("активен") "green" %}{% else %}{% badge _("заблокирован") "red" %}{% endif %}</td>
+        </tr>
+        {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

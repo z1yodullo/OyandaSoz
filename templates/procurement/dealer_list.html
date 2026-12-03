@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Заявки снабженцев" %}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% translate "Заявки снабженцев" %}</h1>
+
+{% if not dealer.is_verified %}
+  <div class="alert alert-warning">{% translate "Предлагать товары можно после проверки документов." %} <a href="{% url 'accounts:verification' %}">{% translate "Верификация" %}</a></div>
+{% endif %}
+
+{% if only_mine %}{% include "procurement/_dealer_tabs.html" with active="mine" %}{% else %}{% include "procurement/_dealer_tabs.html" with active="all" %}{% endif %}
+
+{% if page.object_list %}
+  <div class="space-y-2">
+    {% for demand in page %}
+      <a href="{% url 'procurement:dealer_detail' demand.pk %}" class="card block p-3 text-slate-900 dark:text-slate-100 hover:no-underline hover:shadow-md sm:p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold">{{ demand.title }}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400">{{ demand.quantity|qty }} {{ demand.product.unit.short_name }}{% if demand.district %} · {{ demand.district }}{% endif %}{% if demand.needed_by %} · {% translate "к" %} {{ demand.needed_by|date:"d.m.Y" }}{% endif %}</p>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">#{{ demand.pk }} · {{ demand.created_at|date:"d.m.Y" }}</p>
+          </div>
+          {% if demand.pk in offered %}<span class="shrink-0 rounded-full bg-sky-100 dark:bg-sky-500/15 px-2 py-0.5 text-xs font-medium text-sky-800 dark:text-sky-300">{% translate "Вы откликнулись" %}</span>{% endif %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="card text-center text-slate-600 dark:text-slate-400">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}
+    {% if only_mine %}{% translate "Открытых заявок по вашим товарам сейчас нет." %}{% else %}{% translate "Открытых заявок сейчас нет." %}{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

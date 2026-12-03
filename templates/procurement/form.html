@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Новая заявка" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'procurement:list' %}" class="text-sm">← {% translate "Мои заявки" %}</a>
+  <h1 class="page-title mt-2">{% translate "Новая заявка" %}</h1>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+
+    {% include "includes/field.html" with field=form.category %}
+    {% include "includes/field.html" with field=form.product %}
+    {% include "includes/field.html" with field=form.grade %}
+    <p class="-mt-2 mb-4 text-sm font-medium text-slate-700 dark:text-slate-300"><span id="unit-label">{% if form.unit %}{% blocktranslate with unit=form.unit.short_name %}Единица измерения: {{ unit }}{% endblocktranslate %}{% endif %}</span></p>
+
+    {% include "includes/field.html" with field=form.quantity %}
+    {% include "includes/field.html" with field=form.budget_type %}
+    {% include "includes/field.html" with field=form.budget %}
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      {% include "includes/field.html" with field=form.district %}
+      {% include "includes/field.html" with field=form.needed_by %}
+    </div>
+    {% include "includes/field.html" with field=form.comment %}
+
+    <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Бюджет и ваши данные дилеры не видят. Все цены — с учётом услуг платформы." %}</p>
+    <button type="submit" class="btn btn-primary btn-block sm:w-auto">{% translate "Разместить заявку" %}</button>
+  </form>
+</div>
+{% endblock %}

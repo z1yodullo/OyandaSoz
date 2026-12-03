@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Заявка" %} #{{ demand.pk }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'procurement:list' %}" class="text-sm">← {% translate "Мои заявки" %}</a>
+
+<div class="card mt-2">
+  <div class="flex items-start justify-between gap-2">
+    <div>
+      <p class="text-xs text-slate-600 dark:text-slate-400">{% translate "Заявка" %} #{{ demand.pk }} · {{ demand.created_at|date:"d.m.Y H:i" }}</p>
+      <h1>{{ demand.title }}</h1>
+    </div>
+    <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium {% if demand.is_open %}bg-brand-green-100 dark:bg-brand-green-400/15 text-brand-green-800 dark:text-brand-green-300{% else %}bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300{% endif %}">{{ demand.get_status_display }}</span>
+  </div>
+  <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:grid-cols-4">
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Количество" %}</dt><dd>{{ demand.quantity|qty }} {{ demand.product.unit.short_name }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Бюджет" %}</dt><dd>{% if demand.budget %}{{ demand.budget|money }} <span class="text-slate-600 dark:text-slate-400">({{ demand.get_budget_type_display|lower }})</span>{% else %}—{% endif %}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Район" %}</dt><dd>{{ demand.district|default:"—" }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Нужно к" %}</dt><dd>{{ demand.needed_by|date:"d.m.Y"|default:"—" }}</dd></div>
+  </dl>
+  {% if demand.comment %}<p class="mt-3 text-sm whitespace-pre-line text-slate-700 dark:text-slate-300">{{ demand.comment }}</p>{% endif %}
+  {% if demand.is_open %}
+    <form method="post" action="{% url 'procurement:close' demand.pk %}" class="mt-4" data-confirm="{% translate "Закрыть заявку? Дилеры перестанут её видеть." %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">{% translate "Закрыть заявку" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if demand.is_open %}
+  <h2 class="mt-6 mb-2">{% translate "Предложения дилеров" %} <span class="text-slate-600 dark:text-slate-400">{{ offers|length }}</span></h2>
+  {% if offers %}
+    <div class="space-y-2">{% for listing in offers %}{% include "procurement/_listing_row.html" %}{% endfor %}</div>
+  {% else %}
+    <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Пока нет. Мы сообщили дилерам — предложения появятся здесь, а вы получите уведомление." %}</p>
+  {% endif %}
+
+  <h2 class="mt-6 mb-2">{% translate "Подходящие товары из каталога" %} <span class="text-slate-600 dark:text-slate-400">{{ matches|length }}</span></h2>
+  <p class="mb-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Тот же товар и марка, укладываются в бюджет. Сначала — проверенные дилеры, потом дешевле." %}</p>
+  {% if matches %}
+    <div class="space-y-2">{% for listing in matches %}{% include "procurement/_listing_row.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="card text-sm text-slate-600 dark:text-slate-400">{% translate "Сейчас подходящих товаров нет. Когда появятся — пришлём уведомление." %}</div>
+  {% endif %}
+{% endif %}
+{% endblock %}

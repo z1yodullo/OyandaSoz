@@ -1,0 +1,24 @@
+{% load i18n ui %}
+{# Товар в подборе / предложении. Только НАША цена, без цены и контактов дилера. #}
+<div class="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
+  <a href="{% url 'listings:detail' listing.pk %}" class="flex min-w-0 flex-1 gap-3 text-slate-900 dark:text-slate-100 hover:no-underline">
+    <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-700">
+      {% include "includes/listing_image.html" with img=listing.display_image alt=listing.title %}
+    </div>
+    <div class="min-w-0">
+      <p class="font-semibold">{{ listing.title }}</p>
+      <p class="text-sm">
+        <strong class="text-brand-700 dark:text-brand-400 tabular-nums font-semibold">{{ listing.client_price|money }}</strong> / {{ listing.product.unit.short_name }}
+        <span class="text-slate-600 dark:text-slate-400">· {% translate "за" %} {{ demand.quantity|qty }} {{ listing.product.unit.short_name }}: {{ listing.client_price|multiply:demand.quantity|money }}</span>
+      </p>
+      <p class="mt-1 flex flex-wrap gap-1 text-xs">
+        {% include "includes/dealer_badges.html" with dealer=listing.dealer %}
+        {% if listing.is_stale %}<span class="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 font-medium text-amber-900 dark:text-amber-300">{% translate "Цена может быть неактуальной" %}</span>{% endif %}
+        {% if listing.district %}<span class="text-slate-600 dark:text-slate-400">{{ listing.district }}</span>{% endif %}
+      </p>
+    </div>
+  </a>
+  {% if demand.is_open %}
+    <a href="{% url 'orders:create' %}?listing={{ listing.pk }}&demand={{ demand.pk }}" class="btn btn-primary">{% translate "Заказать через нас" %}</a>
+  {% endif %}
+</div>

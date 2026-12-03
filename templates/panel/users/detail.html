@@ -1,0 +1,113 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{{ client.get_full_name|default:client.email }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:users' %}" class="text-sm">← {% translate "Все пользователи" %}</a>
+
+<div class="mt-2 flex flex-wrap items-center gap-2">
+  <h1>{{ client.get_full_name|default:client.email }}</h1>
+  {% if client.is_active %}{% badge _("активен") "green" %}{% else %}{% badge _("заблокирован") "red" %}{% endif %}
+  {% if profile %}{% verification_status_badge profile.verification_status %}{% endif %}
+  {% if client.is_dealer and profile.is_trusted %}{% trusted_badge %}{% endif %}
+</div>
+
+{% if not client.is_active %}
+  <div class="alert alert-error mt-3">
+    <p class="font-semibold">{% translate "Заблокирован" %}{% if client.blocked_at %} {{ client.blocked_at|date:"d.m.Y H:i" }}{% endif %}{% if client.blocked_by %} — {{ client.blocked_by.get_full_name|default:client.blocked_by.email }}{% endif %}</p>
+    <p>{% translate "Причина" %}: {{ client.blocked_reason|default:"—" }}</p>
+  </div>
+{% endif %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <div class="space-y-4 lg:col-span-2">
+    <section class="card">
+      <h2 class="text-xl">{% translate "Данные" %}</h2>
+      <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Роль" %}</dt><dd>{{ client.get_role_display|default:"—" }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Email" %}</dt><dd><a href="mailto:{{ client.email }}">{{ client.email }}</a></dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Телефон" %}</dt><dd>{% if client.phone %}<a href="tel:{{ client.phone }}">{{ client.phone }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Регистрация" %}</dt><dd>{{ client.date_joined|date:"d.m.Y" }}{% if client.last_login %} · {% translate "был" %} {{ client.last_login|date:"d.m.Y H:i" }}{% endif %}</dd></div>
+        {% if profile.company_name %}<div><dt class="text-slate-600 dark:text-slate-400">{% translate "Фирма" %}</dt><dd>{{ profile.company_name }}</dd></div>{% endif %}
+        {% if client.is_dealer and profile.warehouse_address %}<div><dt class="text-slate-600 dark:text-slate-400">{% translate "Склад" %}</dt><dd>{{ profile.warehouse_address }}{% if profile.district %}, {{ profile.district }}{% endif %}</dd></div>{% endif %}
+      </dl>
+      <dl class="mt-4 flex flex-wrap gap-6 text-sm">
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Заказов" %}</dt><dd class="text-lg font-bold">{{ stats.orders }}</dd></div>
+        {% if "demands" in stats %}<div><dt class="text-slate-600 dark:text-slate-400">{% translate "Заявок" %}</dt><dd class="text-lg font-bold">{{ stats.demands }}</dd></div>{% endif %}
+        {% if "listings" in stats %}<div><dt class="text-slate-600 dark:text-slate-400">{% translate "Товаров (активных)" %}</dt><dd class="text-lg font-bold">{{ stats.listings }} ({{ stats.listings_active }})</dd></div>{% endif %}
+      </dl>
+      {% if can_verification and profile %}
+        <a href="{% url 'panel:verification_detail' verification_kind profile.pk %}" class="btn btn-secondary mt-4">{% translate "Проверка документов" %} →</a>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2 class="text-xl">{% translate "История заказов" %}</h2>
+      {% if orders %}
+        <ul class="mt-3 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+          {% for o in orders %}
+            <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span>{% if can_orders %}<a href="{% url 'panel:order_detail' o.pk %}">{{ o.number }}</a>{% else %}{{ o.number }}{% endif %} · {{ o.title }}
+                <span class="block text-xs text-slate-600 dark:text-slate-400">{{ o.created_at|date:"d.m.Y" }}{% if o.manager %} · {{ o.manager.get_full_name|default:o.manager.email }}{% endif %}</span></span>
+              <span class="flex items-center gap-2"><span class="tabular-nums">{{ o.client_total|money }}</span>{% order_status_badge o.status %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Заказов пока нет." %}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="space-y-4">
+    {# --- Блокировка --- #}
+    <section class="card">
+      <h2 class="text-xl">{% translate "Доступ к сайту" %}</h2>
+      {% if can_block %}
+        {% if client.is_active %}
+          <form method="post" action="{% url 'panel:user_block' client.pk %}" class="mt-3"
+                data-confirm="{% blocktranslate with name=client %}Заблокировать {{ name }}? Он не сможет войти, его товары пропадут из каталога. Пользователь получит письмо с причиной.{% endblocktranslate %}"
+                data-confirm-reason="reason" data-confirm-button="{% translate 'Заблокировать' %}" data-confirm-danger>
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger w-full">{% translate "Заблокировать" %}</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'panel:user_unblock' client.pk %}" class="mt-3"
+                data-confirm="{% translate 'Разблокировать пользователя? Он снова сможет войти.' %}" data-confirm-button="{% translate 'Разблокировать' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary w-full">{% translate "Разблокировать" %}</button>
+          </form>
+        {% endif %}
+      {% elif client.is_active %}
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Блокирует модератор. Если пользователь нарушает правила — предложите блокировку, модераторы получат уведомление." %}</p>
+        <form method="post" action="{% url 'panel:user_propose_block' client.pk %}" class="mt-3"
+              data-confirm="{% translate 'Предложить модераторам заблокировать пользователя?' %}"
+              data-confirm-reason="reason" data-confirm-button="{% translate 'Отправить' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary w-full">{% translate "Предложить блокировку" %}</button>
+        </form>
+      {% else %}
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Пользователь заблокирован. Разблокирует модератор." %}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2 class="text-xl">{% translate "История блокировок" %}</h2>
+      {% if history %}
+        <ol class="mt-3 space-y-3 text-sm">
+          {% for h in history %}
+            <li>
+              <span class="font-medium">{{ h.get_action_display }}</span>
+              <span class="block text-xs text-slate-600 dark:text-slate-400">{{ h.created_at|date:"d.m.Y H:i" }} · {{ h.actor_email|default:"—" }}</span>
+              {% if h.details.reason %}<span class="block">{{ h.details.reason }}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Блокировок не было." %}</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

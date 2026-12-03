@@ -1,0 +1,20 @@
+# Основные зависимости проекта
+Django>=5.2,<6.0
+django-environ>=0.12
+psycopg[binary]>=3.2
+channels[daphne]>=4.2
+channels-redis>=4.2
+celery[redis]>=5.5
+django-celery-beat>=2.8
+django-allauth[socialaccount,mfa]>=65.10
+django-htmx>=1.23
+Pillow>=11.0
+whitenoise>=6.9
+# Безопасность и админка
+django-axes>=8.0
+django-csp>=4.0
+django-ratelimit>=4.1
+django-unfold>=0.70
+openpyxl>=3.1  # выгрузка в Excel (панель: финансы)
+reportlab>=4.2  # акты сверки в PDF (кириллица — шрифт DejaVu из пакета fonts-dejavu-core)
+cryptography>=42  # шифрование документов верификации на диске

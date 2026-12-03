@@ -1,0 +1,31 @@
+{% load i18n ui %}
+<p class="mb-3 text-sm text-slate-600 dark:text-slate-400">
+  {% blocktranslate count n=page.paginator.count %}Найден {{ n }} товар{% plural %}Найдено товаров: {{ n }}{% endblocktranslate %}
+</p>
+
+{% if page.object_list %}
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for listing in page %}{% include "listings/_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <div class="card text-center text-slate-600 dark:text-slate-400">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}
+    <p>{% translate "Ничего не найдено. Попробуйте изменить фильтры." %}</p>
+    {% if user.is_supplier %}
+      <p class="mt-2 text-sm">{% translate "Скоро здесь можно будет оставить заявку — мы подберём предложения сами." %}</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% if page.has_other_pages %}
+  <nav class="mt-4 flex items-center justify-between gap-2">
+    {% if page.has_previous %}
+      <a class="btn btn-secondary" href="?{% query_replace page=page.previous_page_number %}"
+         hx-get="?{% query_replace page=page.previous_page_number %}" hx-target="#results" hx-push-url="true">← {% translate "Назад" %}</a>
+    {% else %}<span></span>{% endif %}
+    <span class="text-sm text-slate-600 dark:text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}
+      <a class="btn btn-secondary" href="?{% query_replace page=page.next_page_number %}"
+         hx-get="?{% query_replace page=page.next_page_number %}" hx-target="#results" hx-push-url="true">{% translate "Дальше" %} →</a>
+    {% else %}<span></span>{% endif %}
+  </nav>
+{% endif %}

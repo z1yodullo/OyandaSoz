@@ -1,0 +1,5 @@
+{# Пункт нижнего меню: {% include "includes/bottom_nav_item.html" with url=... label=... icon="path d" %} #}
+<a href="{{ url }}" class="flex flex-1 flex-col items-center gap-0.5 py-2 hover:no-underline {% if request.path == url %}font-semibold text-brand-700 dark:text-brand-300{% else %}text-slate-700 dark:text-slate-300{% endif %}">
+  <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ icon }}"/></svg>
+  {{ label }}
+</a>

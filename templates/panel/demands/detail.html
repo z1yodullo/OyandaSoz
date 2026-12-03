@@ -1,0 +1,85 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Заявка" %} #{{ demand.pk }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:demands' %}" class="text-sm">← {% translate "Все заявки" %}</a>
+
+<div class="mt-2 flex flex-wrap items-center gap-2">
+  <h1>{% translate "Заявка" %} #{{ demand.pk }}: {{ demand.title }}</h1>
+  {% badge demand.get_status_display "sky" %}
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <section class="card" aria-labelledby="demand-title">
+    <h2 id="demand-title" class="text-xl">{% translate "Заявка" %}</h2>
+    <dl class="mt-3 space-y-2 text-sm">
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Нужно" %}</dt><dd class="font-medium">{{ demand.quantity|qty }} {{ demand.product.unit.short_name }}{% if not demand.grade %} · {% translate "любая марка" %}{% endif %}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Бюджет" %}</dt><dd>{% if demand.budget %}{{ demand.budget|money }} ({{ demand.get_budget_type_display|lower }}){% else %}{% translate "не указан" %}{% endif %}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Район объекта" %}</dt><dd>{{ demand.district|default:"—" }}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Нужно к" %}</dt><dd>{{ demand.needed_by|date:"d.m.Y"|default:"—" }}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Создана" %}</dt><dd>{{ demand.created_at|date:"d.m.Y H:i" }}</dd></div>
+    </dl>
+    {% if demand.comment %}<p class="mt-3 whitespace-pre-line rounded-lg bg-slate-100 p-2 text-sm dark:bg-slate-700 dark:text-slate-300">{{ demand.comment }}</p>{% endif %}
+    <h3 class="mt-4 text-sm">{% translate "Снабженец" %}</h3>
+    {% with u=demand.supplier.user %}
+      <p class="mt-1 text-sm"><a href="{% url 'panel:user_detail' u.pk %}">{{ u.get_full_name|default:u.email }}</a>{% if demand.supplier.company_name %} · {{ demand.supplier.company_name }}{% endif %}</p>
+      <p class="text-sm">{% if u.phone %}<a href="tel:{{ u.phone }}">{% ui_icon "phone" "size-4" %} {{ u.phone }}</a> · {% endif %}<a href="mailto:{{ u.email }}">{{ u.email }}</a></p>
+    {% endwith %}
+    {% if orders %}
+      <h3 class="mt-4 text-sm">{% translate "Заказ по заявке" %}</h3>
+      <ul class="mt-1 text-sm">{% for o in orders %}<li><a href="{% url 'panel:order_detail' o.pk %}">{{ o.number }}</a> {% order_status_badge o.status %}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+
+  <section class="card lg:col-span-2" aria-labelledby="offers-title">
+    <h2 id="offers-title" class="text-xl">{% translate "Отклики дилеров" %} <span class="text-slate-600 dark:text-slate-400">{{ offers|length }}</span></h2>
+    {% if offers %}
+      <ul class="mt-3 space-y-3">
+        {% for offer in offers %}
+          {% with listing=offer.listing d=offer.dealer %}
+          <li class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-medium"><a href="{% url 'listings:detail' listing.pk %}" target="_blank" rel="noopener">{{ listing.title }}</a></p>
+                <p class="text-sm">{{ d }}{% if d.is_trusted %} {% trusted_badge True %}{% endif %} · {% if d.user.phone %}<a href="tel:{{ d.user.phone }}">{{ d.user.phone }}</a> · {% endif %}{{ d.user.email }}</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400">{% if d.district %}{{ d.district }} · {% endif %}{% translate "отклик" %} {{ offer.created_at|date:"d.m.Y H:i" }}{% if offer.updated_at|date:"U" != offer.created_at|date:"U" %} · {% translate "изменён" %} {{ offer.updated_at|date:"d.m.Y H:i" }}{% endif %}</p>
+              </div>
+              {% include "procurement/_offer_status.html" %}
+            </div>
+            <dl class="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+              {% if show_dealer_price %}<div><dt class="text-slate-600 dark:text-slate-400">{% translate "Цена дилера" %}</dt><dd class="font-medium tabular-nums">{{ listing.price|money }}</dd></div>{% endif %}
+              <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Наша цена" %}</dt><dd class="font-medium tabular-nums">{{ listing.client_price|money }}</dd></div>
+              <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Клиенту за всё" %}</dt><dd class="tabular-nums">{{ listing.client_price|multiply:demand.quantity|money }}</dd></div>
+              <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Мин. партия" %}</dt><dd class="tabular-nums">{{ listing.min_batch|qty }} {{ listing.product.unit.short_name }}</dd></div>
+            </dl>
+            {% if offer.rank %}{% include "panel/includes/rank_breakdown.html" with r=offer.rank %}{% endif %}
+          </li>
+          {% endwith %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Дилеры пока не откликнулись. Подходящим дилерам уже пришло уведомление о заявке." %}</p>
+    {% endif %}
+  </section>
+
+  {% if matches %}
+  <section class="card mt-4" aria-labelledby="matches-title">
+    <h2 id="matches-title" class="text-xl">{% translate "Автоподбор: лучшие товары по формуле" %}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Так же их видит снабженец — но без оценок и без названий дилеров. Веса — Настройки → Подбор дилеров." %}</p>
+    <ol class="mt-3 space-y-2">
+      {% for r in matches %}{% with listing=r.listing %}
+        <li class="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <p class="font-medium">{{ forloop.counter }}. <a href="{% url 'listings:detail' listing.pk %}" target="_blank" rel="noopener">{{ listing.title }}</a> · {{ listing.dealer }}</p>
+            <p class="num">{% if show_dealer_price %}{{ listing.price|money }} → {% endif %}{{ listing.client_price_value|money }}</p>
+          </div>
+          {% include "panel/includes/rank_breakdown.html" with r=r %}
+        </li>
+      {% endwith %}{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

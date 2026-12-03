@@ -1,0 +1,98 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags ratings_tags %}
+
+{% block title %}{{ dealer }} · {% translate "рейтинг" %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:dealers' %}" class="text-sm">← {% translate "Дилеры и рейтинги" %}</a>
+<div class="mt-2 flex flex-wrap items-center gap-2">
+  <h1>{{ dealer }}</h1>
+  {% badge dealer.level|level_label "brand" %}
+  {% if dealer.is_trusted %}{% trusted_badge %}{% endif %}
+  {% if dealer.level_frozen %}{% badge _("уровень заморожен") "amber" %}{% endif %}
+</div>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ dealer.user.email }} · <a href="{% url 'panel:user_detail' dealer.user_id %}">{% translate "карточка пользователя" %}</a>
+  {% if dealer.score_updated_at %} · {% translate "пересчитано" %} {{ dealer.score_updated_at|date:"d.m.Y H:i" }}{% endif %}</p>
+{% if dealer.level_frozen %}<div class="alert alert-warning mt-3">{% translate "Заморожен" %} {{ dealer.frozen_at|date:"d.m.Y" }}{% if dealer.frozen_by %} — {{ dealer.frozen_by.get_full_name|default:dealer.frozen_by.email }}{% endif %}. {% translate "Причина" %}: {{ dealer.frozen_reason }}</div>{% endif %}
+
+<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Trust score" %}</p><p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ breakdown.trust_score }}</p></div>
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Рейтинг (среднее / байес.)" %}</p><p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ breakdown.rating_avg|default:"—" }} <span class="text-base font-medium">/ {{ breakdown.rating_bayes }}</span></p><p class="text-xs text-slate-600 dark:text-slate-400">{{ breakdown.rating_count }} {% translate "оценок" %}</p></div>
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Завершённых заказов" %}</p><p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ breakdown.completed_orders }}</p></div>
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Скрытий карточек (90 дн.)" %}</p><p class="mt-1 font-display text-2xl font-bold tabular-nums">{{ breakdown.hides_90d }}</p></div>
+</div>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <section class="card">
+    <h2 class="text-xl">{% translate "Из чего сложился trust score" %}</h2>
+    <ul class="mt-2 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+      {% for label, points in breakdown.components.items %}<li class="flex justify-between py-1.5"><span>{{ label }}</span><span class="tabular-nums">+{{ points }}</span></li>{% endfor %}
+      {% for label, points in breakdown.penalties.items %}<li class="flex justify-between py-1.5 text-red-800 dark:text-red-300"><span>{{ label }}</span><span class="tabular-nums">−{{ points }}</span></li>{% endfor %}
+    </ul>
+    <form method="post" action="{% url 'panel:dealer_recalc' dealer.pk %}" class="mt-3">{% csrf_token %}<button type="submit" class="btn btn-secondary">↻ {% translate "Пересчитать" %}</button></form>
+  </section>
+  <div class="lg:col-span-2">
+    {% if chart %}{% include "panel/includes/bar_chart.html" with chart=chart kind="trust" %}{% else %}
+      <section class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "История появится после первого пересчёта (раз в сутки и после событий)." %}</p></section>{% endif %}
+  </div>
+</div>
+
+{% if user.is_superuser %}
+<section class="card mt-4" aria-labelledby="freeze-title">
+  <h2 id="freeze-title" class="text-xl">{% translate "Ручное управление уровнем" %}</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Зафиксированный уровень не меняется автоматически, пока его не разморозят. Причина обязательна, действие пишется в журнал; дилер получит уведомление." %}</p>
+  <form method="post" action="{% url 'panel:dealer_freeze' dealer.pk %}" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end"
+        data-confirm="{% translate 'Зафиксировать уровень дилера?' %}" data-confirm-reason="reason" data-confirm-button="{% translate 'Зафиксировать' %}" data-confirm-danger>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="freeze">
+    <div class="field mb-0"><label for="f-level" class="field-label">{% translate "Уровень" %}</label>
+      <select id="f-level" name="level">{% for v, l in levels %}<option value="{{ v }}" {% if v == dealer.level %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <button type="submit" class="btn btn-secondary text-red-700 dark:text-red-300">{% translate "Понизить / заморозить" %}</button>
+  </form>
+  {% if dealer.level_frozen %}
+    <form method="post" action="{% url 'panel:dealer_freeze' dealer.pk %}" class="mt-2" data-confirm="{% translate 'Разморозить? Уровень снова будет считаться автоматически.' %}">
+      {% csrf_token %}<input type="hidden" name="action" value="unfreeze">
+      <button type="submit" class="btn btn-primary">{% translate "Разморозить" %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <section class="card" aria-labelledby="rev-title">
+    <h2 id="rev-title" class="text-xl">{% translate "Оценки снабженцев" %}</h2>
+    {% if reviews %}
+      <ul class="mt-2 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+        {% for r in reviews %}
+          <li class="py-2">
+            <div class="flex flex-wrap justify-between gap-2">
+              <span>{% translate "Качество" %} {% stars r.quality %} · {% translate "обслуживание" %} {{ r.service }}★</span>
+              <span class="text-xs text-slate-600 dark:text-slate-400">{{ r.created_at|date:"d.m.Y" }} · <a href="{% url 'panel:order_detail' r.order_id %}">{{ r.order.number }}</a></span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">{{ r.supplier.user.get_full_name|default:r.supplier.user.email }}
+              {% if r.excluded %} · <strong>{% translate "не учитывается" %}</strong>{% endif %}{% if r.is_flagged %} · {% ui_icon "warning" "size-4 text-amber-700 dark:text-amber-300" %} {{ r.flag_reason }}{% endif %}</p>
+            {% if r.comment %}<p class="mt-1 {% if r.comment_hidden %}text-slate-600 line-through dark:text-slate-400{% endif %}">{{ r.comment }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% if can_moderate %}<a href="{% url 'panel:dealer_reviews' %}" class="mt-2 inline-block text-sm">{% translate "Модерация оценок" %} →</a>{% endif %}
+    {% else %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Оценок пока нет." %}</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="as-title">
+    <h2 id="as-title" class="text-xl">{% translate "Внутренние оценки менеджеров" %}</h2>
+    {% if assessments %}
+      <ul class="mt-2 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+        {% for a in assessments %}
+          <li class="py-2">
+            <div class="flex flex-wrap justify-between gap-2">
+              <span>{% check_mark a.on_time %} {% translate "вовремя" %} · {% check_mark a.matched %} {% translate "совпало" %}{% if a.problematic %} · {% ui_icon "warning" "size-4 text-amber-700 dark:text-amber-300" %} {% translate "проблемный" %}{% endif %}</span>
+              <span class="text-xs text-slate-600 dark:text-slate-400"><a href="{% url 'panel:order_detail' a.order_id %}">{{ a.order.number }}</a> · {{ a.manager.get_full_name|default:a.manager.email|default:"—" }}</span>
+            </div>
+            {% if a.comment %}<p class="mt-1">{{ a.comment }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Менеджеры ещё не оценивали этого дилера." %}</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

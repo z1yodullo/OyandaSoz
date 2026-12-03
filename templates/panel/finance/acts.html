@@ -1,0 +1,55 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Акты сверки" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Финансы" %}</h1>
+{% include "panel/finance/_tabs.html" %}
+<p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% translate "В акте клиента нет дилера и его цены, в акте дилера — клиента и нашей цены." %} {% if not all_cash %}{% translate "Только по вашим заказам." %}{% endif %}</p>
+
+<form method="get" class="card mt-4">
+  {% include "includes/form_errors.html" with form=form %}
+  {% include "includes/field.html" with field=form.party %}
+  <div class="grid gap-x-3 sm:grid-cols-2">
+    {% include "includes/field.html" with field=form.client %}
+    {% include "includes/field.html" with field=form.dealer %}
+    {% include "includes/field.html" with field=form.date_from %}
+    {% include "includes/field.html" with field=form.date_to %}
+  </div>
+  <button type="submit" class="btn btn-primary">{% translate "Сформировать" %}</button>
+</form>
+
+{% if act %}
+<section class="card mt-4" aria-labelledby="act-title">
+  <div class="flex flex-wrap items-start justify-between gap-2">
+    <div>
+      <h2 id="act-title" class="text-xl">{% translate "Акт сверки взаиморасчётов" %}</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400">{{ act.name }} · {{ act.date_from|date:"d.m.Y" }} — {{ act.date_to|date:"d.m.Y" }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="?{{ query }}&amp;format=pdf" class="btn btn-secondary">PDF</a>
+      <a href="?{{ query }}&amp;format=xlsx" class="btn btn-secondary">Excel</a>
+    </div>
+  </div>
+  <div class="mt-3 overflow-x-auto">
+    <table class="table w-full text-sm">
+      <thead><tr><th scope="col" class="text-left">{% translate "Дата" %}</th><th scope="col" class="text-left">{% translate "Операция" %}</th>
+        <th scope="col" class="text-right">{% translate "Дебет" %}</th><th scope="col" class="text-right">{% translate "Кредит" %}</th></tr></thead>
+      <tbody>
+        <tr><td></td><td class="font-semibold">{% translate "Сальдо на начало" %}</td><td class="num text-right">{{ act.opening|money }}</td><td></td></tr>
+        {% for x in act.lines %}
+          <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]"><td class="whitespace-nowrap">{{ x.day|date:"d.m.Y" }}</td><td>{{ x.text }}</td>
+            <td class="num text-right">{% if x.debit %}{{ x.debit|money }}{% endif %}</td><td class="num text-right">{% if x.credit %}{{ x.credit|money }}{% endif %}</td></tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-slate-600 dark:text-slate-400">{% translate "За период операций нет." %}</td></tr>
+        {% endfor %}
+        <tr><td></td><td class="font-semibold">{% translate "Обороты за период" %}</td><td class="num text-right">{{ act.debit_total|money }}</td><td class="num text-right">{{ act.credit_total|money }}</td></tr>
+        <tr><td></td><td class="font-semibold">{% translate "Сальдо на конец" %}</td><td class="num-accent text-right">{{ act.closing|money }}</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-3 font-semibold">{{ act.closing_text }}</p>
+</section>
+{% endif %}
+{% endblock %}

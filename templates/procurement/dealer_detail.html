@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Заявка" %} #{{ demand.pk }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'procurement:dealer_list' %}" class="text-sm">← {% translate "Заявки снабженцев" %}</a>
+
+  {# Дилер не видит снабженца и бюджет; комментарий — с маскировкой контактов #}
+  <div class="card mt-2">
+    <p class="text-xs text-slate-600 dark:text-slate-400">{% translate "Заявка" %} #{{ demand.pk }} · {{ demand.created_at|date:"d.m.Y" }}</p>
+    <h1>{{ demand.title }}</h1>
+    {% if not demand.grade %}<p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Подойдёт любая марка" %}</p>{% endif %}
+    <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Количество" %}</dt><dd>{{ demand.quantity|qty }} {{ demand.product.unit.short_name }}</dd>
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Район объекта" %}</dt><dd>{{ demand.district|default:"—" }}</dd>
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Нужно к" %}</dt><dd>{{ demand.needed_by|date:"d.m.Y"|default:"—" }}</dd>
+    </dl>
+    {% if demand.comment %}<p class="mt-3 text-sm whitespace-pre-line text-slate-700 dark:text-slate-300">{{ demand.comment|mask_contacts }}</p>{% endif %}
+  </div>
+
+  {# Один дилер — один отклик на заявку; пока заявка открыта, его можно изменить #}
+  {% if my_offer %}
+    <div class="card mt-5 p-3 sm:p-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xl">{% translate "Ваш отклик" %}</h2>
+          <p class="mt-1 text-sm">{{ my_offer.listing.title }}</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400">{% translate "Изменён" %} {{ my_offer.updated_at|date:"d.m.Y H:i" }}</p>
+        </div>
+        {% include "procurement/_offer_status.html" with offer=my_offer %}
+      </div>
+      {% if my_offer.status == "active" and demand.is_open %}
+        <form method="post" action="{% url 'procurement:dealer_withdraw' my_offer.pk %}" class="mt-3"
+              data-confirm="{% translate 'Отозвать отклик? Снабженец перестанет его видеть. Пока заявка открыта, можно откликнуться снова.' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary min-h-9 py-1.5 text-sm">{% translate "Отозвать" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if demand.is_open %}
+    <div class="card mt-5">
+      <h2 class="mb-2 text-xl">{% if my_offer and my_offer.status == "active" %}{% translate "Изменить отклик" %}{% else %}{% translate "Предложить свой товар" %}{% endif %}</h2>
+      {% if form.has_choices %}
+        <form method="post">
+          {% csrf_token %}
+          {% include "includes/field.html" with field=form.listing %}
+          <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Снабженец увидит ваш товар с ценой платформы, значком и районом склада — без названия фирмы и контактов. Связь — только через нашего менеджера." %}</p>
+          <button type="submit" class="btn btn-primary btn-block sm:w-auto">{% if my_offer and my_offer.status == "active" %}{% translate "Сохранить отклик" %}{% else %}{% translate "Отправить отклик" %}{% endif %}</button>
+        </form>
+      {% else %}
+        <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "У вас нет этого товара в каталоге (или цена не подтверждена 7 дней)." %}</p>
+        <a href="{% url 'listings:dealer_create' %}" class="btn btn-secondary mt-3">{% translate "Добавить товар" %}</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

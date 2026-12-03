@@ -1,0 +1,6 @@
+[
+  {"model": "core.district", "pk": 1, "fields": {"name": "Сино", "order": 1, "is_active": true}},
+  {"model": "core.district", "pk": 2, "fields": {"name": "Фирдавси", "order": 2, "is_active": true}},
+  {"model": "core.district", "pk": 3, "fields": {"name": "Шохмансур", "order": 3, "is_active": true}},
+  {"model": "core.district", "pk": 4, "fields": {"name": "Исмоили Сомони", "order": 4, "is_active": true}}
+]

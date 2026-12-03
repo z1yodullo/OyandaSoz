@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktranslate with name=calculator.name %}Калькулятор: {{ name }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'calculators:list' %}" class="text-sm">← {% translate "Все калькуляторы" %}</a>
+<h1 class="mt-2">{{ calculator.name }}</h1>
+{% if calculator.description %}<p class="mt-1 text-slate-600 dark:text-slate-400">{{ calculator.description }}</p>{% endif %}
+
+<div class="mt-6 grid gap-4 lg:grid-cols-5">
+  {# Форма: GET — расчёт можно переслать ссылкой; HTMX подменяет только блок результата #}
+  <form method="get" action="{% url 'calculators:detail' calculator.slug %}" class="card lg:col-span-3"
+        hx-get="{% url 'calculators:detail' calculator.slug %}" hx-target="#calc-result" hx-push-url="true"
+        hx-trigger="submit, change delay:300ms">
+    {% for field in form %}
+      {% if field.name not in form.opening_fields and field.name != "reserve" %}
+        {% include "includes/field.html" with field=field %}
+      {% endif %}
+    {% endfor %}
+
+    {% if form.opening_fields %}
+      <fieldset class="mb-4 rounded-[10px] border border-slate-200 p-3 dark:border-slate-700">
+        <legend class="px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">{% translate "Окна и двери (вычитаются из площади)" %}</legend>
+        <div class="grid grid-cols-3 gap-x-3">
+          {% for field in form %}
+            {% if field.name in form.opening_fields %}{% include "includes/field.html" with field=field %}{% endif %}
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endif %}
+
+    {% include "includes/field.html" with field=form.reserve %}
+    <button type="submit" class="btn btn-primary btn-block sm:w-auto">{% ui_icon "calculator" "size-5" %} {% translate "Рассчитать" %}</button>
+  </form>
+
+  <div id="calc-result" class="lg:col-span-2" aria-live="polite">
+    {% include "calculators/_result.html" %}
+  </div>
+</div>
+{% endblock %}

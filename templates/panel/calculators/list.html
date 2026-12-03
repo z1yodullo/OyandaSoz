@@ -1,0 +1,29 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Калькуляторы" %}{% endblock %}
+
+{% block content %}
+{% include "panel/catalog/_tabs.html" %}
+<p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Нормы расхода и связь материалов со справочником. Формулы — в коде, числа — здесь. «Не связан» — позиция считается, но без цены и без кнопки заявки." %}</p>
+
+{% if rows %}
+<ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  {% for calc, unlinked in rows %}
+    <li>
+      <a href="{% url 'panel:calculator_edit' calc.pk %}" class="card card-hover block h-full text-slate-900 no-underline hover:no-underline dark:text-slate-100">
+        <span class="flex items-start justify-between gap-2">
+          <span class="font-semibold">{{ calc.name }}</span>
+          {% if not calc.is_active %}{% badge _("скрыт") "slate" %}{% endif %}
+        </span>
+        <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{% translate "Запас по умолчанию" %}: {{ calc.reserve_percent|floatformat:"-2" }}%</span>
+        {% if unlinked %}<span class="mt-2 inline-block">{% blocktranslate count n=unlinked asvar t %}{{ n }} материал не связан{% plural %}{{ n }} материалов не связано{% endblocktranslate %}{% badge t "amber" %}</span>{% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+  {% translate "Калькуляторов пока нет" as t1 %}{% translate "Их создаёт команда manage.py seed_initial_data." as msg %}
+  {% include "panel/includes/empty.html" with title=t1 text=msg %}
+{% endif %}
+{% endblock %}

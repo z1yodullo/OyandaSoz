@@ -1,0 +1,6 @@
+{% load static %}{% comment %}
+  Основной логотип (вход/регистрация, главная, 404/500, пустые состояния). Меняется вместе с темой без JS.
+  {% include "includes/logo_main.html" with cls="h-[120px]" %} — задаём только высоту, ширина auto.
+{% endcomment %}
+<img src="{% static 'img/logo/web/oyandasoz-logo-main.png' %}" alt="OyandaSoz" width="306" height="240" class="logo-light mx-auto w-auto {{ cls|default:'h-[120px]' }}">
+<img src="{% static 'img/logo/web/oyandasoz-logo-main-dark-transparent.png' %}" alt="OyandaSoz" width="306" height="240" class="logo-dark mx-auto w-auto {{ cls|default:'h-[120px]' }}">

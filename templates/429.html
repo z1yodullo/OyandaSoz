@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Слишком много запросов" %}{% endblock %}
+
+{% block content %}
+<div class="card mx-auto max-w-lg py-10 text-center">
+  {% include "includes/logo_main.html" with cls="h-20" %}
+  <p class="mt-6 font-display text-5xl font-bold text-brand-700 dark:text-brand-400">429</p>
+  <h1 class="mt-2">{% translate "Слишком много запросов" %}</h1>
+  <p class="mt-2 text-slate-600 dark:text-slate-400">{% translate "Вы отправляете формы слишком часто. Подождите немного и попробуйте снова." %}</p>
+  <div class="mt-6">
+    <a href="{% url 'core:home' %}" class="btn btn-secondary">{% translate "На главную" %}</a>
+  </div>
+</div>
+{% endblock %}

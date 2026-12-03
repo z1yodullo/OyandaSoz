@@ -1,0 +1,7 @@
+{% load static %}{# Пустое состояние: логотип, что случилось и что делать. Параметры: title, text, action_url, action_label #}
+<div class="card mx-auto mt-6 max-w-xl py-10 text-center">
+  {% include "includes/logo_main.html" with cls="mb-4 h-16" %}
+  <h2>{{ title }}</h2>
+  {% if text %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ text }}</p>{% endif %}
+  {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary mt-5">{{ action_label }}</a>{% endif %}
+</div>

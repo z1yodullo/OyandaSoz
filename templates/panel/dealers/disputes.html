@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% load i18n ratings_tags %}
+
+{% block title %}{% translate "Споры дилеров" %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:dealers' %}" class="text-sm">← {% translate "Дилеры и рейтинги" %}</a>
+<h1 class="mt-2">{% translate "Споры дилеров" %}</h1>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Принять — оценка исключается из рейтинга или отмена перестаёт считаться по вине дилера. Отклонить — без изменений, с объяснением дилеру." %}</p>
+
+<nav class="mt-3 flex flex-wrap gap-2 text-sm">
+  {% for value, label in statuses %}
+    <a href="?status={{ value }}" class="rounded-full border px-3 py-1.5 no-underline hover:no-underline {% if value == status %}border-brand-600 bg-brand-50 text-brand-800 dark:border-brand-400 dark:bg-brand-400/15 dark:text-brand-300{% else %}border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300{% endif %}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if page.object_list %}
+  <ul class="mt-4 space-y-3">
+    {% for d in page %}
+      <li class="card">
+        <div class="flex flex-wrap justify-between gap-2">
+          <p class="font-medium">{{ d.get_kind_display }} · <a href="{% url 'panel:order_detail' d.order_id %}">{{ d.order.number }}</a></p>
+          <span class="text-xs text-slate-600 dark:text-slate-400"><a href="{% url 'panel:dealer_detail' d.dealer_id %}">{{ d.dealer }}</a> · {{ d.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        {% if d.review %}<p class="mt-1 text-sm">{% translate "Оценка" %}: {% translate "качество" %} {% stars d.review.quality %}{% if d.review.comment %} — «{{ d.review.comment }}»{% endif %}</p>{% endif %}
+        <p class="mt-2 rounded-lg bg-slate-100 p-2 text-sm dark:bg-slate-700 dark:text-slate-300">{{ d.text }}</p>
+        {% if d.status == "open" %}
+          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+            <form method="post" action="{% url 'panel:dealer_dispute_resolve' d.pk %}" data-confirm="{% translate 'Принять спор дилера?' %}" data-confirm-button="{% translate 'Принять' %}">
+              {% csrf_token %}<input type="hidden" name="decision" value="accept">
+              <button type="submit" class="btn btn-primary w-full">{% ui_icon "check" "size-4" %} {% translate "Принять" %}</button>
+            </form>
+            <form method="post" action="{% url 'panel:dealer_dispute_resolve' d.pk %}" data-confirm="{% translate 'Отклонить спор? Объясните дилеру причину.' %}" data-confirm-reason="comment" data-confirm-button="{% translate 'Отклонить' %}" data-confirm-danger>
+              {% csrf_token %}<input type="hidden" name="decision" value="reject">
+              <button type="submit" class="btn btn-secondary w-full text-red-700 dark:text-red-300">{% translate "Отклонить" %}</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="mt-2 text-sm">{{ d.get_status_display }}{% if d.resolved_by %} — {{ d.resolved_by.get_full_name|default:d.resolved_by.email }}, {{ d.resolved_at|date:"d.m.Y" }}{% endif %}{% if d.resolution %}: {{ d.resolution }}{% endif %}</p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% translate "Споров нет" as t %}{% translate "Когда дилер оспорит оценку или отмену, спор появится здесь." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

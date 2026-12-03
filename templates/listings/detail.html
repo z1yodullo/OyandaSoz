@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{{ listing.title }}{% endblock %}
+
+{% block content %}
+<nav class="mb-3 text-sm text-slate-600 dark:text-slate-400">
+  {% if show_client_price %}
+  <a href="{% url 'listings:catalog' %}">{% translate "Каталог" %}</a> ›
+  <a href="{% url 'listings:catalog' %}?category={{ listing.product.category_id }}">{{ listing.product.category.name }}</a>
+  {% else %}
+  <a href="{% url 'listings:dealer_list' %}">{% translate "Мои товары" %}</a> › {{ listing.product.category.name }}
+  {% endif %}
+</nav>
+
+{% if not is_visible %}
+  <div class="alert alert-warning">{% translate "Этот товар сейчас не виден покупателям. Вы видите его как владелец или сотрудник." %}</div>
+{% endif %}
+
+<div class="grid gap-4 lg:grid-cols-5">
+  {# --- Фото --- #}
+  <div class="lg:col-span-3">
+    {% with photos=listing.photos.all %}
+      {% if photos %}
+        <div class="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-[14px]">
+          {% for photo in photos %}
+            <img src="{{ photo.image.url }}" alt="{{ listing.title }}" class="aspect-[4/3] w-full shrink-0 snap-center rounded-[14px] bg-slate-100 dark:bg-slate-700 object-cover" {% if not forloop.first %}loading="lazy"{% endif %}>
+          {% endfor %}
+        </div>
+        {% if photos|length > 1 %}<p class="mt-1 text-center text-xs text-slate-600 dark:text-slate-400">{% translate "Листайте фото в сторону" %}</p>{% endif %}
+      {% else %}
+        <div class="aspect-[4/3] overflow-hidden rounded-[14px] bg-slate-100 dark:bg-slate-700">
+          {% include "includes/listing_image.html" with img=listing.display_image alt=listing.title full=True %}
+        </div>
+        {% with img=listing.display_image %}{% if img.is_example %}
+          <p class="mt-1 text-center text-xs text-slate-600 dark:text-slate-400">
+            {% translate "Изображение-пример: реальный товар может отличаться" %}{% if img.credit %} ·
+            {% translate "Фото" %}: {% if img.credit_url %}<a href="{{ img.credit_url }}" target="_blank" rel="noopener nofollow" class="text-slate-600 dark:text-slate-400">{{ img.credit }}</a>{% else %}{{ img.credit }}{% endif %}{% endif %}
+          </p>
+        {% endif %}{% endwith %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {# --- Информация --- #}
+  <div class="lg:col-span-2">
+    <div class="card">
+      <h1 class="leading-tight">{{ listing.product.name }}</h1>
+      {% if listing.grade %}<p class="mt-1 text-slate-600 dark:text-slate-400">{% translate "Марка / сорт" %}: <strong>{{ listing.grade.name }}</strong></p>{% endif %}
+
+      <div class="mt-3 flex flex-wrap gap-1">
+        {% include "includes/dealer_badges.html" with dealer=listing.dealer %}
+        {% if listing.is_stale %}
+          <span class="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-300">{% translate "Цена может быть неактуальной" %}</span>
+        {% endif %}
+      </div>
+
+      {% if show_client_price %}
+      <p class="mt-3 num text-3xl tabular-nums text-brand-700 dark:text-brand-400">{{ listing.client_price|money }}</p>
+      <p class="text-sm text-slate-600 dark:text-slate-400">{% blocktranslate with unit=listing.product.unit.short_name %}за 1 {{ unit }}{% endblocktranslate %}</p>
+      {% endif %}
+
+      {% if show_dealer_price and not show_client_price %}
+        {# дилер у своего товара видит только свою цену #}
+        <p class="mt-3 num text-3xl tabular-nums text-brand-700 dark:text-brand-400">{{ listing.price|money }}</p>
+        <p class="text-sm text-slate-600 dark:text-slate-400">{% blocktranslate with unit=listing.product.unit.short_name %}ваша цена за 1 {{ unit }}{% endblocktranslate %}</p>
+      {% elif show_dealer_price %}
+        <p class="mt-2 rounded-lg bg-slate-100 dark:bg-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300">
+          {% translate "Цена дилера (видите только вы и наша команда)" %}: <strong>{{ listing.price|money }}</strong>
+        </p>
+      {% endif %}
+
+      <dl class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+        <dt class="text-slate-600 dark:text-slate-400">{% translate "Единица" %}</dt><dd>{{ listing.product.unit.short_name }}</dd>
+        <dt class="text-slate-600 dark:text-slate-400">{% translate "В наличии" %}</dt>
+        <dd>{% if listing.stock_quantity is not None %}{{ listing.stock_quantity|qty }} {{ listing.product.unit.short_name }}{% else %}{% translate "уточняется" %}{% endif %}</dd>
+        <dt class="text-slate-600 dark:text-slate-400">{% translate "Мин. партия" %}</dt><dd>{{ listing.min_batch|qty }} {{ listing.product.unit.short_name }}</dd>
+        <dt class="text-slate-600 dark:text-slate-400">{% translate "Район" %}</dt><dd>{{ listing.district|default:"—" }}</dd>
+        <dt class="text-slate-600 dark:text-slate-400">{% translate "Склад" %}</dt><dd>{{ listing.warehouse_address }}</dd>
+        <dt class="text-slate-600 dark:text-slate-400">{% translate "Цена обновлена" %}</dt><dd>{{ listing.confirmed_at|date:"d.m.Y" }}</dd>
+      </dl>
+
+      {# Контакты дилера скрыты: все сделки — через нашу команду #}
+      <div class="mt-5 flex flex-col gap-2">
+        {% if can_order and is_visible %}
+          <a href="{% url 'orders:create' %}?listing={{ listing.pk }}" class="btn btn-primary btn-block">{% translate "Заказать через нас" %}</a>
+          <a href="{% url 'procurement:create' %}?product={{ listing.product_id }}{% if listing.grade_id %}&grade={{ listing.grade_id }}{% endif %}" class="btn btn-secondary btn-block">{% translate "Разместить заявку на этот товар" %}</a>
+        {% elif user.is_supplier %}
+          <a href="{% url 'accounts:verification' %}" class="btn btn-primary btn-block">{% translate "Заказать через нас" %}</a>
+          <p class="text-center text-xs text-slate-600 dark:text-slate-400">{% translate "Для заказа нужна верификация" %}</p>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'account_login' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-block">{% translate "Заказать через нас" %}</a>
+        {% endif %}
+        {% if not user.is_dealer and not user.is_staff %}
+          {% if user.is_authenticated %}
+            <a href="{% url 'chat:client' %}?listing={{ listing.pk }}" class="btn btn-secondary btn-block">{% ui_icon "chat" "size-5" %} {% translate "Написать в чат" %}</a>
+          {% else %}
+            <a href="{% url 'account_login' %}?next={% url 'chat:client' %}%3Flisting%3D{{ listing.pk }}" class="btn btn-secondary btn-block">{% ui_icon "chat" "size-5" %} {% translate "Написать в чат" %}</a>
+          {% endif %}
+          <p class="text-center text-xs text-slate-600 dark:text-slate-400">{% translate "Вам ответит менеджер нашей команды" %}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if listing.description %}
+      <div class="card mt-4">
+        <h2 class="mb-2 text-xl">{% translate "Описание" %}</h2>
+        <p class="text-sm whitespace-pre-line text-slate-700 dark:text-slate-300">{{ listing.description }}</p>
+      </div>
+    {% endif %}
+    {% if price_chart %}
+      <div class="card mt-4">
+        {% translate "цена может меняться каждый день" as cap %}
+        {% include "includes/line_chart.html" with chart=price_chart chart_id="price-history" caption=cap %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

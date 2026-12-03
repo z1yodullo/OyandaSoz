@@ -1,0 +1,1643 @@
+[
+ {
+  "model": "catalog.unit",
+  "pk": 1,
+  "fields": {
+   "name": "тонна",
+   "short_name": "т"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 2,
+  "fields": {
+   "name": "кубометр",
+   "short_name": "м³"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 3,
+  "fields": {
+   "name": "штука",
+   "short_name": "шт"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 4,
+  "fields": {
+   "name": "мешок",
+   "short_name": "мешок"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 5,
+  "fields": {
+   "name": "погонный метр",
+   "short_name": "м"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 6,
+  "fields": {
+   "name": "квадратный метр",
+   "short_name": "м²"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 7,
+  "fields": {
+   "name": "рулон",
+   "short_name": "рулон"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 8,
+  "fields": {
+   "name": "лист",
+   "short_name": "лист"
+  }
+ },
+ {
+  "model": "catalog.unit",
+  "pk": 9,
+  "fields": {
+   "name": "килограмм",
+   "short_name": "кг"
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 1,
+  "fields": {
+   "name": "Цемент и сухие смеси",
+   "slug": "cement-dry-mixes",
+   "order": 1,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 1,
+  "fields": {
+   "category": 1,
+   "name": "Цемент (мешок 50 кг)",
+   "unit": 4,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 1,
+  "fields": {
+   "product": 1,
+   "name": "М400 (ПЦ 400-Д20)",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 2,
+  "fields": {
+   "product": 1,
+   "name": "М500 (ПЦ 500-Д0)",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 2,
+  "fields": {
+   "category": 1,
+   "name": "Цемент навалом",
+   "unit": 1,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 3,
+  "fields": {
+   "product": 2,
+   "name": "М400",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 4,
+  "fields": {
+   "product": 2,
+   "name": "М500",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 3,
+  "fields": {
+   "category": 1,
+   "name": "Штукатурка гипсовая (мешок 30 кг)",
+   "unit": 4,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 4,
+  "fields": {
+   "category": 1,
+   "name": "Клей для плитки (мешок 25 кг)",
+   "unit": 4,
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 5,
+  "fields": {
+   "product": 4,
+   "name": "Стандарт",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 6,
+  "fields": {
+   "product": 4,
+   "name": "Усиленный",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 5,
+  "fields": {
+   "category": 1,
+   "name": "Шпаклёвка (мешок 25 кг)",
+   "unit": 4,
+   "order": 5,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 7,
+  "fields": {
+   "product": 5,
+   "name": "Стартовая",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 8,
+  "fields": {
+   "product": 5,
+   "name": "Финишная",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 2,
+  "fields": {
+   "name": "Арматура и металлопрокат",
+   "slug": "rebar-metal",
+   "order": 2,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 6,
+  "fields": {
+   "category": 2,
+   "name": "Арматура A500C (рифлёная)",
+   "unit": 1,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 9,
+  "fields": {
+   "product": 6,
+   "name": "Ø8",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 10,
+  "fields": {
+   "product": 6,
+   "name": "Ø10",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 11,
+  "fields": {
+   "product": 6,
+   "name": "Ø12",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 12,
+  "fields": {
+   "product": 6,
+   "name": "Ø14",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 13,
+  "fields": {
+   "product": 6,
+   "name": "Ø16",
+   "order": 5,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 14,
+  "fields": {
+   "product": 6,
+   "name": "Ø18",
+   "order": 6,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 15,
+  "fields": {
+   "product": 6,
+   "name": "Ø20",
+   "order": 7,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 16,
+  "fields": {
+   "product": 6,
+   "name": "Ø25",
+   "order": 8,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 7,
+  "fields": {
+   "category": 2,
+   "name": "Арматура A240 (гладкая)",
+   "unit": 1,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 17,
+  "fields": {
+   "product": 7,
+   "name": "Ø6",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 18,
+  "fields": {
+   "product": 7,
+   "name": "Ø8",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 19,
+  "fields": {
+   "product": 7,
+   "name": "Ø10",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 8,
+  "fields": {
+   "category": 2,
+   "name": "Проволока вязальная",
+   "unit": 9,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 9,
+  "fields": {
+   "category": 2,
+   "name": "Уголок стальной",
+   "unit": 1,
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 20,
+  "fields": {
+   "product": 9,
+   "name": "25×25",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 21,
+  "fields": {
+   "product": 9,
+   "name": "40×40",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 22,
+  "fields": {
+   "product": 9,
+   "name": "50×50",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 23,
+  "fields": {
+   "product": 9,
+   "name": "63×63",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 10,
+  "fields": {
+   "category": 2,
+   "name": "Швеллер",
+   "unit": 1,
+   "order": 5,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 24,
+  "fields": {
+   "product": 10,
+   "name": "№10",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 25,
+  "fields": {
+   "product": 10,
+   "name": "№12",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 26,
+  "fields": {
+   "product": 10,
+   "name": "№16",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 27,
+  "fields": {
+   "product": 10,
+   "name": "№20",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 11,
+  "fields": {
+   "category": 2,
+   "name": "Труба профильная",
+   "unit": 1,
+   "order": 6,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 28,
+  "fields": {
+   "product": 11,
+   "name": "20×20",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 29,
+  "fields": {
+   "product": 11,
+   "name": "40×20",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 30,
+  "fields": {
+   "product": 11,
+   "name": "40×40",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 31,
+  "fields": {
+   "product": 11,
+   "name": "60×40",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 32,
+  "fields": {
+   "product": 11,
+   "name": "80×80",
+   "order": 5,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 3,
+  "fields": {
+   "name": "Кирпич и блоки",
+   "slug": "bricks-blocks",
+   "order": 3,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 12,
+  "fields": {
+   "category": 3,
+   "name": "Кирпич жжёный (красный)",
+   "unit": 3,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 33,
+  "fields": {
+   "product": 12,
+   "name": "М100",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 34,
+  "fields": {
+   "product": 12,
+   "name": "М125",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 35,
+  "fields": {
+   "product": 12,
+   "name": "М150",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 13,
+  "fields": {
+   "category": 3,
+   "name": "Блок газобетонный",
+   "unit": 2,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 36,
+  "fields": {
+   "product": 13,
+   "name": "D400",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 37,
+  "fields": {
+   "product": 13,
+   "name": "D500",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 38,
+  "fields": {
+   "product": 13,
+   "name": "D600",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 14,
+  "fields": {
+   "category": 3,
+   "name": "Пеноблок",
+   "unit": 2,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 39,
+  "fields": {
+   "product": 14,
+   "name": "D600",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 40,
+  "fields": {
+   "product": 14,
+   "name": "D800",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 15,
+  "fields": {
+   "category": 3,
+   "name": "Шлакоблок",
+   "unit": 3,
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 41,
+  "fields": {
+   "product": 15,
+   "name": "390×190×188",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 4,
+  "fields": {
+   "name": "Песок, щебень, гравий",
+   "slug": "sand-gravel",
+   "order": 4,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 16,
+  "fields": {
+   "category": 4,
+   "name": "Песок речной",
+   "unit": 2,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 42,
+  "fields": {
+   "product": 16,
+   "name": "Мытый",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 43,
+  "fields": {
+   "product": 16,
+   "name": "Немытый",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 17,
+  "fields": {
+   "category": 4,
+   "name": "Песок горный",
+   "unit": 2,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 18,
+  "fields": {
+   "category": 4,
+   "name": "Щебень",
+   "unit": 2,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 44,
+  "fields": {
+   "product": 18,
+   "name": "фр. 5–20",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 45,
+  "fields": {
+   "product": 18,
+   "name": "фр. 20–40",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 46,
+  "fields": {
+   "product": 18,
+   "name": "фр. 40–70",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 19,
+  "fields": {
+   "category": 4,
+   "name": "Гравий",
+   "unit": 2,
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 20,
+  "fields": {
+   "category": 4,
+   "name": "ПГС (песчано-гравийная смесь)",
+   "unit": 2,
+   "order": 5,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 5,
+  "fields": {
+   "name": "Бетон и растворы",
+   "slug": "concrete-mortar",
+   "order": 5,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 21,
+  "fields": {
+   "category": 5,
+   "name": "Бетон товарный",
+   "unit": 2,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 47,
+  "fields": {
+   "product": 21,
+   "name": "М150 (B12,5)",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 48,
+  "fields": {
+   "product": 21,
+   "name": "М200 (B15)",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 49,
+  "fields": {
+   "product": 21,
+   "name": "М250 (B20)",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 50,
+  "fields": {
+   "product": 21,
+   "name": "М300 (B22,5)",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 51,
+  "fields": {
+   "product": 21,
+   "name": "М350 (B25)",
+   "order": 5,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 52,
+  "fields": {
+   "product": 21,
+   "name": "М400 (B30)",
+   "order": 6,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 22,
+  "fields": {
+   "category": 5,
+   "name": "Раствор кладочный",
+   "unit": 2,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 53,
+  "fields": {
+   "product": 22,
+   "name": "М100",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 54,
+  "fields": {
+   "product": 22,
+   "name": "М150",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 55,
+  "fields": {
+   "product": 22,
+   "name": "М200",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 6,
+  "fields": {
+   "name": "Утеплители",
+   "slug": "insulation",
+   "order": 6,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 23,
+  "fields": {
+   "category": 6,
+   "name": "Минеральная вата",
+   "unit": 2,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 56,
+  "fields": {
+   "product": 23,
+   "name": "35 кг/м³",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 57,
+  "fields": {
+   "product": 23,
+   "name": "50 кг/м³",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 58,
+  "fields": {
+   "product": 23,
+   "name": "100 кг/м³",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 24,
+  "fields": {
+   "category": 6,
+   "name": "Пенопласт (ППС)",
+   "unit": 2,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 59,
+  "fields": {
+   "product": 24,
+   "name": "ППС-15",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 60,
+  "fields": {
+   "product": 24,
+   "name": "ППС-25",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 61,
+  "fields": {
+   "product": 24,
+   "name": "ППС-35",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 25,
+  "fields": {
+   "category": 6,
+   "name": "Пенополистирол экструдированный (XPS)",
+   "unit": 2,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 62,
+  "fields": {
+   "product": 25,
+   "name": "XPS 35",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 63,
+  "fields": {
+   "product": 25,
+   "name": "XPS 45",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 7,
+  "fields": {
+   "name": "Кровля",
+   "slug": "roofing",
+   "order": 7,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 26,
+  "fields": {
+   "category": 7,
+   "name": "Профнастил",
+   "unit": 6,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 64,
+  "fields": {
+   "product": 26,
+   "name": "С8",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 65,
+  "fields": {
+   "product": 26,
+   "name": "С20",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 66,
+  "fields": {
+   "product": 26,
+   "name": "НС35",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 27,
+  "fields": {
+   "category": 7,
+   "name": "Металлочерепица",
+   "unit": 6,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 67,
+  "fields": {
+   "product": 27,
+   "name": "0,45 мм",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 68,
+  "fields": {
+   "product": 27,
+   "name": "0,5 мм",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 28,
+  "fields": {
+   "category": 7,
+   "name": "Шифер",
+   "unit": 8,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 69,
+  "fields": {
+   "product": 28,
+   "name": "7-волновой",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 70,
+  "fields": {
+   "product": 28,
+   "name": "8-волновой",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 29,
+  "fields": {
+   "category": 7,
+   "name": "Рубероид",
+   "unit": 7,
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 71,
+  "fields": {
+   "product": 29,
+   "name": "РКК-350",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 72,
+  "fields": {
+   "product": 29,
+   "name": "РКП-350",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 8,
+  "fields": {
+   "name": "Трубы и сантехника",
+   "slug": "pipes-plumbing",
+   "order": 8,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 30,
+  "fields": {
+   "category": 8,
+   "name": "Труба полипропиленовая (PPR)",
+   "unit": 5,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 73,
+  "fields": {
+   "product": 30,
+   "name": "Ø20",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 74,
+  "fields": {
+   "product": 30,
+   "name": "Ø25",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 75,
+  "fields": {
+   "product": 30,
+   "name": "Ø32",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 76,
+  "fields": {
+   "product": 30,
+   "name": "Ø40",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 31,
+  "fields": {
+   "category": 8,
+   "name": "Труба канализационная ПВХ",
+   "unit": 5,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 77,
+  "fields": {
+   "product": 31,
+   "name": "Ø50",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 78,
+  "fields": {
+   "product": 31,
+   "name": "Ø110",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 32,
+  "fields": {
+   "category": 8,
+   "name": "Труба стальная водогазопроводная",
+   "unit": 5,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 79,
+  "fields": {
+   "product": 32,
+   "name": "Ø15",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 80,
+  "fields": {
+   "product": 32,
+   "name": "Ø20",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 81,
+  "fields": {
+   "product": 32,
+   "name": "Ø25",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 82,
+  "fields": {
+   "product": 32,
+   "name": "Ø32",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 9,
+  "fields": {
+   "name": "Электрика",
+   "slug": "electrical",
+   "order": 9,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 33,
+  "fields": {
+   "category": 9,
+   "name": "Кабель ВВГнг",
+   "unit": 5,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 83,
+  "fields": {
+   "product": 33,
+   "name": "3×1,5",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 84,
+  "fields": {
+   "product": 33,
+   "name": "3×2,5",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 85,
+  "fields": {
+   "product": 33,
+   "name": "3×4",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 86,
+  "fields": {
+   "product": 33,
+   "name": "3×6",
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 34,
+  "fields": {
+   "category": 9,
+   "name": "Провод ПВС",
+   "unit": 5,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 87,
+  "fields": {
+   "product": 34,
+   "name": "2×0,75",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 88,
+  "fields": {
+   "product": 34,
+   "name": "3×1,5",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 89,
+  "fields": {
+   "product": 34,
+   "name": "3×2,5",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 35,
+  "fields": {
+   "category": 9,
+   "name": "Гофротруба ПВХ",
+   "unit": 5,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 90,
+  "fields": {
+   "product": 35,
+   "name": "Ø16",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 91,
+  "fields": {
+   "product": 35,
+   "name": "Ø20",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 92,
+  "fields": {
+   "product": 35,
+   "name": "Ø25",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.category",
+  "pk": 10,
+  "fields": {
+   "name": "Пиломатериалы",
+   "slug": "lumber",
+   "order": 10,
+   "is_active": true,
+   "markup_percent": null
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 36,
+  "fields": {
+   "category": 10,
+   "name": "Доска обрезная",
+   "unit": 2,
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 93,
+  "fields": {
+   "product": 36,
+   "name": "25 мм",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 94,
+  "fields": {
+   "product": 36,
+   "name": "40 мм",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 95,
+  "fields": {
+   "product": 36,
+   "name": "50 мм",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 37,
+  "fields": {
+   "category": 10,
+   "name": "Брус",
+   "unit": 2,
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 96,
+  "fields": {
+   "product": 37,
+   "name": "50×100",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 97,
+  "fields": {
+   "product": 37,
+   "name": "100×100",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 98,
+  "fields": {
+   "product": 37,
+   "name": "150×150",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 38,
+  "fields": {
+   "category": 10,
+   "name": "Фанера",
+   "unit": 8,
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 99,
+  "fields": {
+   "product": 38,
+   "name": "9 мм",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 100,
+  "fields": {
+   "product": 38,
+   "name": "12 мм",
+   "order": 2,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 101,
+  "fields": {
+   "product": 38,
+   "name": "18 мм",
+   "order": 3,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.product",
+  "pk": 39,
+  "fields": {
+   "category": 10,
+   "name": "OSB-плита",
+   "unit": 8,
+   "order": 4,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 102,
+  "fields": {
+   "product": 39,
+   "name": "9 мм",
+   "order": 1,
+   "is_active": true
+  }
+ },
+ {
+  "model": "catalog.grade",
+  "pk": 103,
+  "fields": {
+   "product": 39,
+   "name": "12 мм",
+   "order": 2,
+   "is_active": true
+  }
+ }
+]

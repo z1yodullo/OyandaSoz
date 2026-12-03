@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n accounts_tags %}
+
+{% block title %}{% translate "Профиль" %}{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% translate "Профиль" %}</h1>
+
+<div class="grid gap-4 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    <div class="card">
+      <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">
+        {{ user.email }}
+        {% if user.role %} · {{ user.get_role_display }}{% elif user.is_staff %} · {% translate "Наша команда" %}{% endif %}
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        {% include "includes/form_errors.html" %}
+        <div class="grid gap-x-4 sm:grid-cols-2">
+          {% include "includes/field.html" with field=form.first_name %}
+          {% include "includes/field.html" with field=form.last_name %}
+        </div>
+        {% include "includes/field.html" with field=form.phone %}
+        <button type="submit" class="btn btn-primary w-full sm:w-auto">{% translate "Сохранить" %}</button>
+      </form>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      <a href="{% url 'account_change_password' %}">{% translate "Сменить пароль" %}</a>
+      <a href="{% url 'account_email' %}">{% translate "Email-адреса" %}</a>
+      <a href="{% url 'socialaccount_connections' %}">{% translate "Вход через Google" %}</a>
+      <form method="post" action="{% url 'account_logout' %}" class="sm:hidden">
+        {% csrf_token %}
+        <button type="submit" class="text-red-600 dark:text-red-400">{% translate "Выйти" %}</button>
+      </form>
+    </div>
+  </div>
+
+  {% if role_profile %}
+    <aside class="card h-fit">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xl">{% translate "Верификация" %}</h2>
+        {% verification_badge role_profile %}
+      </div>
+      {% if user.is_dealer and role_profile.is_trusted %}
+        <p class="mt-2">{% trusted_badge %}</p>
+      {% endif %}
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        {% if role_profile.is_verified %}
+          {% translate "Документы подтверждены." %}
+        {% elif role_profile.verification_status == "pending" %}
+          {% translate "Документы на проверке. Мы сообщим о результате." %}
+        {% elif user.is_supplier %}
+          {% translate "Каталог доступен сразу. Чтобы размещать заявки и оформлять заказы, пройдите верификацию." %}
+        {% else %}
+          {% translate "Ваши товары появятся в каталоге после проверки документов." %}
+        {% endif %}
+      </p>
+      <a href="{% url 'accounts:verification' %}" class="btn btn-secondary btn-block mt-3">
+        {% if role_profile.can_submit %}{% translate "Пройти верификацию" %}{% else %}{% translate "Подробнее" %}{% endif %}
+      </a>
+    </aside>
+  {% endif %}
+</div>
+{% endblock %}

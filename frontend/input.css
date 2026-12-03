@@ -1,0 +1,289 @@
+/*
+ * Стили проекта: Tailwind CSS v4. Премиальный сдержанный «золотой» стиль (шампань, не жёлтый) для B2B.
+ * Классы ищутся только в шаблонах и Python-коде приложений (source(none) + @source).
+ * Mobile-first: базовые стили — для телефона, sm:/lg: — для больших экранов.
+ *
+ * Тёмная тема — по классу .dark на <html> (аналог darkMode: 'class' из Tailwind v3;
+ * в v4 конфигурации tailwind.config нет, всё задаётся здесь через @custom-variant и @theme).
+ * Класс ставит inline-скрипт в <head> (templates/includes/theme_head.html) до загрузки CSS.
+ *
+ * Правила (подробно — CLAUDE.md, «Тема и бренд»):
+ * - brand-* — это ЗОЛОТО (акценты, ссылки, активные элементы). Синий/зелёный логотипа — только в логотипе
+ *   и смысловых статусах (brand-green-* — успех, sky-* — инфо).
+ * - Золотой ТЕКСТ: на светлом — только brand-700/800 (= gold-800, 6.1:1), на тёмном — brand-300/400 (= gold-300).
+ * - slate-* переопределены тёплой нейтральной шкалой (фон #FAFAF7, границы #E7E5E0, графит #0E1116…),
+ *   поэтому пары светлая/тёмная из старых шаблонов работают без правок.
+ * - Градиент — только: главная кнопка, линия под заголовком hero, бейдж «Эксперт», иконка активного пункта меню.
+ */
+@import "tailwindcss" source(none);
+@source "../templates";
+@source "../apps";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* --- Золото: исходная шкала из брендбука --- */
+  --color-gold-50: #fbf7ee;
+  --color-gold-100: #f3e9d2;
+  --color-gold-300: #e3c98b;
+  --color-gold-500: #c8a45c;   /* основной акцент */
+  --color-gold-600: #b08d45;   /* hover */
+  --color-gold-700: #9c7a35;
+  --color-gold-800: #7a5e26;   /* золотой текст на светлом фоне */
+
+  /* --- brand-* = золото (акцентный цвет всех шаблонов). Ступени для ТЕКСТА подобраны под контраст:
+         text-brand-700/800 → #7A5E26 (светлая), dark:text-brand-300/400 → #E3C98B (тёмная) --- */
+  --color-brand-50: #fbf7ee;
+  --color-brand-100: #f3e9d2;
+  --color-brand-200: #ebd8aa;
+  --color-brand-300: #e3c98b;
+  --color-brand-400: #e3c98b;
+  --color-brand-500: #c8a45c;
+  --color-brand-600: #b08d45;   /* только рамки/заливки с тёмным текстом; не для текста на белом (3.1:1) */
+  --color-brand-700: #7a5e26;
+  --color-brand-800: #7a5e26;
+  --color-brand-900: #5e4819;
+
+  /* Зелёный логотипа — только смысловой «успех» и «Проверенный дилер» */
+  --color-brand-green-50: #ecf8ef;
+  --color-brand-green-100: #d2f0da;
+  --color-brand-green-200: #a6e1b6;
+  --color-brand-green-300: #6fd08a;
+  --color-brand-green-400: #34c759;
+  --color-brand-green-500: #2bb44f;
+  --color-brand-green-600: #22a447;
+  --color-brand-green-700: #1b7f38;
+  --color-brand-green-800: #16652d;
+  --color-brand-green-900: #134f25;
+
+  /* Цвета логотипа (для справки; кнопки и акценты ими не красим) */
+  --color-brand-blue: #1f5fd6;
+  --color-brand-blue-night: #4f8bff;
+  --color-brand-green: #22a447;
+  --color-brand-green-night: #34c759;
+
+  /* --- Нейтральные: тёплая шкала вместо холодного slate --- */
+  --color-slate-50: #fafaf7;    /* фон страницы (светлая) */
+  --color-slate-100: #f3f2ee;   /* чипы, подложки */
+  --color-slate-200: #e7e5e0;   /* границы (светлая) */
+  --color-slate-300: #d6d3cc;   /* границы полей; текст на тёмном */
+  --color-slate-400: #a8a59e;   /* второстепенный текст (тёмная), 7.1:1 */
+  --color-slate-500: #7d7a73;   /* плейсхолдеры (не для текста на светлом) */
+  --color-slate-600: #5f5e5a;   /* второстепенный текст (светлая), 6.2:1 */
+  --color-slate-700: #262b33;   /* границы и чипы (тёмная); тёмный текст (светлая) */
+  --color-slate-800: #161a21;   /* карточки (тёмная) */
+  --color-slate-900: #0e1116;   /* фон страницы (тёмная) — графит */
+  --color-slate-950: #08090c;
+
+  /* Именованные цвета основы */
+  --color-paper: #fafaf7;
+  --color-line: #e7e5e0;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #5f5e5a;
+  --color-graphite: #0e1116;
+  --color-graphite-card: #161a21;
+  --color-graphite-line: #262b33;
+  --color-night-text: #f2f0eb;
+  --color-night-muted: #a8a59e;
+  --color-brand-surface: #ffffff;
+  --color-brand-page: #fafaf7;
+  --color-brand-ink: #1a1a1a;
+  --color-brand-night: #0e1116;
+  --color-brand-night-card: #161a21;
+  --color-brand-night-ink: #f2f0eb;
+
+  --color-danger: #b42318;      /* опасные действия — спокойный красный, не золото */
+  --color-silver: #c0c4cc;      /* уровень «Опытный» */
+
+  /* Шрифты: заголовки — Montserrat 600/700, текст — Source Sans 3 400/600/700 (Google Fonts, кириллица) */
+  --font-display: "Montserrat", "Segoe UI", Arial, sans-serif;
+  --font-sans: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+}
+
+@layer base {
+  :root {
+    --gradient-gold: linear-gradient(135deg, #e3c98b 0%, #c8a45c 50%, #9c7a35 100%);
+    --gradient-gold-hover: linear-gradient(135deg, #c8a45c 0%, #b08d45 50%, #9c7a35 100%);
+  }
+  html { -webkit-tap-highlight-color: transparent; color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-paper font-sans text-ink antialiased dark:bg-graphite dark:text-night-text;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  small, .text-small { font-size: 14px; }
+
+  /* Заголовки: Montserrat, h1 40px (телефон 30px), h2 28px, h3 20px */
+  h1, h2, h3, h4, .page-title, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+  h1, h2, h3, h4, .page-title { font-weight: 700; line-height: 1.2; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 20px; }
+  h4 { font-size: 17px; font-weight: 600; }
+  @media (width >= 64rem) { h1 { font-size: 40px; } }
+
+  a { @apply text-brand-700 underline-offset-4 hover:underline dark:text-brand-300; }
+
+  /* Видимый фокус с клавиатуры — для всех интерактивных элементов */
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 2px;
+  }
+
+  /* Цены и суммы */
+  .tabular-nums, .num { font-variant-numeric: tabular-nums; }
+
+  /* Таблицы: тонкие разделители, шапка uppercase 12px, строка при наведении — золото 50 / 6% */
+  thead th {
+    @apply text-slate-600 dark:text-slate-400;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  tbody tr { transition: background-color 150ms ease; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-5xl px-4; }
+
+  /* Карточки: рамка 1px, скругление 14px; в светлой теме — мягкая тень, в тёмной — без тени */
+  .card {
+    @apply rounded-[14px] border border-line bg-white p-4 sm:p-6
+           shadow-[0_1px_3px_rgba(26,26,26,0.06),0_6px_16px_rgba(26,26,26,0.05)]
+           dark:border-graphite-line dark:bg-graphite-card dark:shadow-none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .card-hover:hover {
+    @apply border-gold-300 shadow-[0_2px_6px_rgba(26,26,26,0.07),0_10px_24px_rgba(122,94,38,0.08)]
+           dark:border-gold-700 dark:shadow-none;
+  }
+  .page-title { @apply mb-4 text-[30px] lg:text-[40px]; }
+  .surface { @apply bg-paper text-ink dark:bg-graphite dark:text-night-text; }
+  .muted { @apply text-ink-muted dark:text-night-muted; }
+
+  /* Цены и суммы: Source Sans 3 600, моноширинные цифры; итоги — золотом */
+  .num { font-weight: 600; }
+  .num-accent { @apply text-gold-800 dark:text-gold-300; }
+
+  /* --- Кнопки: 44px, скругление 10px, Source Sans 3 600 16px, без uppercase, 150ms --- */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 py-2 text-base font-semibold
+           no-underline hover:no-underline;
+    transition: background 150ms ease, box-shadow 150ms ease, transform 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  /* Основная (CTA): золотой градиент, тёмный текст — белый на золоте нечитаем */
+  .btn-primary {
+    background-image: var(--gradient-gold);
+    @apply text-ink shadow-[0_1px_2px_rgba(122,94,38,0.18)] dark:shadow-none;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-image: var(--gradient-gold-hover);
+    box-shadow: 0 4px 14px rgba(200, 164, 92, 0.25);
+  }
+  .btn-secondary {
+    @apply border border-gold-500 bg-white text-gold-800 shadow-[0_1px_2px_rgba(26,26,26,0.06)] hover:bg-gold-50
+           dark:bg-transparent dark:text-gold-300 dark:shadow-none dark:hover:bg-gold-500/10;
+  }
+  .btn-tertiary { @apply bg-transparent px-2 text-gold-800 hover:underline dark:text-gold-300; }
+  .btn-danger { @apply bg-danger text-white hover:bg-[#912018]; }
+  .btn:disabled, .btn[aria-disabled="true"] {
+    @apply cursor-not-allowed border-transparent bg-slate-300 bg-none text-slate-700 opacity-50 shadow-none
+           dark:bg-slate-600 dark:text-slate-100;
+  }
+  .btn-block { @apply w-full; }
+
+  /* --- Поля форм: 16px шрифт, чтобы iOS не увеличивал страницу при фокусе --- */
+  .field { @apply mb-4; }
+  .field-label { @apply mb-1 block text-sm font-semibold text-ink dark:text-night-text; }
+  .field-help { @apply mt-1 text-sm text-ink-muted dark:text-night-muted; }
+  .field-errors { @apply mt-1 text-sm text-danger dark:text-red-300; }
+  .field :is(input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+             input[type="number"], input[type="search"], input[type="date"], input[type="url"],
+             select, textarea) {
+    @apply block w-full rounded-[10px] border border-slate-300 bg-white px-3 py-2.5 text-base
+           shadow-[0_1px_2px_rgba(26,26,26,0.05)]
+           focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 focus:outline-none
+           dark:border-graphite-line dark:bg-graphite dark:text-night-text dark:shadow-none dark:placeholder:text-slate-500
+           dark:focus:border-gold-500 dark:focus:ring-gold-500/25;
+  }
+  .field input[type="file"] {
+    @apply block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border file:border-gold-500
+           file:bg-white file:px-3 file:py-2 file:font-semibold file:text-gold-800
+           dark:text-slate-400 dark:file:bg-transparent dark:file:text-gold-300;
+  }
+  .field input[type="checkbox"] { @apply size-5 rounded accent-gold-600 dark:accent-gold-500; }
+
+  /* Поля вне .field (поиск в шапке чатов, текст сообщения и т.п.) — тот же фон в тёмной теме */
+  .dark :is(input[type="text"], input[type="email"], input[type="password"], input[type="tel"],
+            input[type="number"], input[type="search"], input[type="date"], select, textarea):not(.field *) {
+    @apply border-graphite-line bg-graphite text-night-text placeholder:text-slate-500;
+  }
+
+  /* Радиокнопки — крупные карточки, удобно нажимать пальцем */
+  .radio-cards > div { @apply grid gap-2 sm:grid-cols-2; }
+  .radio-cards label {
+    @apply flex cursor-pointer items-center gap-3 rounded-[10px] border border-slate-300 bg-white p-3
+           has-checked:border-gold-500 has-checked:bg-gold-50
+           dark:border-graphite-line dark:bg-graphite-card dark:has-checked:border-gold-500 dark:has-checked:bg-gold-500/10;
+  }
+  .radio-cards input[type="radio"] { @apply size-5 accent-gold-600 dark:accent-gold-500; }
+
+  /* --- Уведомления: смысловые цвета (успех — зелёный, инфо — синий), спокойные тона, с иконкой --- */
+  .alert { @apply mb-3 rounded-[10px] border px-4 py-3 text-sm; }
+  .alert-success {
+    @apply border-brand-green-200 bg-brand-green-50 text-brand-green-800
+           dark:border-brand-green-400/30 dark:bg-brand-green-400/10 dark:text-brand-green-300;
+  }
+  .alert-info { @apply border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300; }
+  .alert-warning { @apply border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300; }
+  .alert-error { @apply border-red-200 bg-red-50 text-danger dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300; }
+
+  /* --- Бейджи: всегда текст (и иконка), не только цвет --- */
+  .chip { @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold; }
+  .level-novice { @apply border-slate-200 bg-slate-100 text-slate-700 dark:border-graphite-line dark:bg-slate-700 dark:text-slate-300; }
+  .level-experienced { @apply border-silver bg-silver text-ink; }
+  .level-expert { background-image: var(--gradient-gold); @apply border-gold-500 text-ink; }
+
+  /* Таблица-образец (класс .table); обычные таблицы получают шапку и разделители из базового слоя */
+  .table { @apply w-full border-collapse text-sm; }
+  .table th { @apply border-b border-line px-3 py-2 text-left dark:border-graphite-line; }
+  .table td { @apply border-b border-line px-3 py-3 dark:border-graphite-line; }
+  .table tbody tr:hover, .row-hover:hover { @apply bg-gold-50 dark:bg-gold-500/[0.06]; }
+
+  /* Меню: активный пункт — золотой текст и иконка в квадрате с золотым градиентом */
+  .nav-item {
+    @apply flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-semibold text-slate-700 no-underline
+           hover:bg-gold-50 hover:no-underline dark:text-slate-300 dark:hover:bg-gold-500/10;
+  }
+  .nav-item .nav-icon { @apply flex size-7 shrink-0 items-center justify-center rounded-lg text-slate-600 dark:text-slate-400; }
+  .nav-item[aria-current="page"] { @apply bg-gold-50 text-gold-800 dark:bg-gold-500/10 dark:text-gold-300; }
+  .nav-item[aria-current="page"] .nav-icon { background-image: var(--gradient-gold); @apply text-ink dark:text-ink; }
+
+  /* Hero: тонкая линия-акцент и едва заметное золотое свечение в углу */
+  .accent-line { @apply mt-4 block h-0.5 w-14 rounded-full; background-image: var(--gradient-gold); }
+  .hero-glow { background-image: radial-gradient(circle at 100% 0%, rgba(200, 164, 92, 0.07), transparent 55%); }
+  .section { @apply py-10 sm:py-16 lg:py-24; }
+
+  /* Логотип: два <img>, видимый выбирается классом .dark без JS */
+  .logo-light { @apply block dark:hidden; }
+  .logo-dark { @apply hidden dark:block; }
+
+  /* Иконки переключателя темы: показывается иконка текущего режима (data-theme-pref на <html>) */
+  .theme-icon { @apply hidden; }
+  html[data-theme-pref="auto"] .theme-icon-auto,
+  html[data-theme-pref="light"] .theme-icon-light,
+  html[data-theme-pref="dark"] .theme-icon-dark { @apply block; }
+}
+
+/* Анимации — только функциональные (150–200 мс); при «уменьшить движение» — без них */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .btn:active:not(:disabled) { transform: none; }
+}
+
+/* Индикатор загрузки htmx (свой <style> htmx не вставляет — его запрещает CSP) */
+.htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }

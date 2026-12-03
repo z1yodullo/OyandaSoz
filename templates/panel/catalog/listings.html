@@ -1,0 +1,64 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Товары дилеров" %}{% endblock %}
+
+{% block content %}
+{% include "panel/catalog/_tabs.html" %}
+
+<nav class="mt-3 flex flex-wrap gap-2 text-sm" aria-label="{% translate 'Фильтр карточек' %}">
+  {% for key, label in tabs.items %}
+    <a href="?tab={{ key }}" class="rounded-full border px-3 py-1.5 no-underline hover:no-underline {% if key == tab %}border-brand-600 bg-brand-50 text-brand-800 dark:border-brand-400 dark:bg-brand-400/15 dark:text-brand-300{% else %}border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300{% endif %}"
+       {% if key == tab %}aria-current="page"{% endif %}>{{ label }}{% if key in counts %} ({% if key == "soon" %}{{ counts.soon }}{% else %}{{ counts.hidden }}{% endif %}){% endif %}</a>
+  {% endfor %}
+</nav>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+  {% if tab == "soon" %}{% translate "Цена не подтверждалась 5–7 дней: покупатели видят пометку, через несколько дней карточка скроется. Дилер уже получил напоминание." %}
+  {% elif tab == "hidden" %}{% translate "Цена не подтверждалась больше 7 дней — карточка скрыта из каталога и поиска, пока дилер не нажмёт «Всё актуально»." %}
+  {% elif tab == "unpublished" %}{% translate "Отключены дилером, дилер не подтверждён или заблокирован, позиция справочника скрыта." %}{% endif %}
+</p>
+
+<form method="get" class="mt-3 flex gap-2">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <label for="l-q" class="sr-only">{% translate "Поиск" %}</label>
+  <input id="l-q" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Товар, марка, дилер' %}" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  <button type="submit" class="btn btn-primary">{% translate "Найти" %}</button>
+</form>
+
+{% if page.object_list %}
+  <div class="card mt-4 overflow-x-auto p-0">
+    <table class="w-full min-w-[44rem] text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+        <tr>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Товар" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Дилер" %}</th>
+          {% if show_dealer_price %}<th scope="col" class="px-3 py-2 text-right font-medium">{% translate "Цена дилера" %}</th>{% endif %}
+          <th scope="col" class="px-3 py-2 text-right font-medium">{% translate "Наша цена" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Цена подтверждена" %}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+        {% for l in page %}
+          <tr>
+            <td class="px-3 py-2"><a href="{% url 'listings:detail' l.pk %}" target="_blank" rel="noopener" class="font-medium">{{ l.title }}</a><span class="block text-xs text-slate-600 dark:text-slate-400">{{ l.product.category.name }}{% if l.district %} · {{ l.district }}{% endif %}</span></td>
+            <td class="px-3 py-2"><a href="{% url 'panel:user_detail' l.dealer.user_id %}">{{ l.dealer }}</a>{% if l.dealer.is_trusted %} {% trusted_badge True %}{% endif %}{% if not l.is_active %} {% badge _("отключена") "slate" %}{% endif %}</td>
+            {% if show_dealer_price %}<td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ l.price|money }}</td>{% endif %}
+            <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ l.client_price_value|money }}</td>
+            <td class="whitespace-nowrap px-3 py-2">{{ l.confirmed_at|date:"d.m.Y" }} <span class="text-xs text-slate-600 dark:text-slate-400">({{ l.confirmed_at|timesince }})</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="mt-4 flex items-center justify-between text-sm">
+      {% if page.has_previous %}<a class="btn btn-secondary" href="?tab={{ tab }}&amp;q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+      <span class="text-slate-600 dark:text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-secondary" href="?tab={{ tab }}&amp;q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{% translate "Дальше" %} →</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  {% translate "Карточек нет" as t %}{% translate "В этой вкладке пусто — это хорошо." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

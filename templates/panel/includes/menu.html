@@ -1,0 +1,20 @@
+{% load i18n panel_tags %}{# Пункты меню панели: только разделы, доступные сотруднику. Счётчики обновляет static/js/panel.js. #}
+<ul class="space-y-1">
+  {% for s in panel_menu %}
+    {% url s.url_name as item_url %}
+    <li>
+      <a href="{{ item_url }}"
+         class="nav-item"
+         {% if s.key == panel_section %}aria-current="page"{% endif %}>
+        <span class="nav-icon">{% icon s.icon "size-5" %}</span>
+        <span class="flex-1">{{ s.title }}</span>
+        {% if s.stage %}<span class="text-xs font-normal text-slate-600 dark:text-slate-400" title="{% blocktranslate with n=s.stage %}Раздел наполняется на этапе {{ n }}{% endblocktranslate %}">{% translate "скоро" %}</span>{% endif %}
+        {% if s.counter %}
+          {% with n=panel_counters|get_item:s.counter %}
+            <span data-counter="{{ s.counter }}" class="min-w-6 rounded-full bg-brand-500 px-1.5 py-0.5 text-center text-xs font-semibold text-slate-900 dark:bg-brand-400 dark:text-slate-900" {% if not n %}hidden{% endif %}>{{ n|default:"" }}</span>
+          {% endwith %}
+        {% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>

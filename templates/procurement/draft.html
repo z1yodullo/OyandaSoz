@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Черновик заявки" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="{% url 'procurement:list' %}" class="text-sm">← {% translate "Мои заявки" %}</a>
+  <h1 class="mt-2">{% translate "Черновик заявки" %}</h1>
+  <p class="mt-1 text-slate-600 dark:text-slate-400">{% translate "Каждая позиция станет отдельной заявкой: подбор товаров и отклики дилеров — по каждой позиции." %}</p>
+
+  {% if form.items %}
+  {% if not can_submit %}
+    <div class="alert alert-warning mt-4">{% translate "Отправить заявку можно после верификации — черновик сохранится." %}
+      <a href="{% url 'accounts:verification' %}">{% translate "Пройти верификацию" %}</a></div>
+  {% endif %}
+
+  <form method="post" class="mt-4 space-y-4">
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    <section class="card" aria-labelledby="items-title">
+      <h2 id="items-title" class="text-xl">{% translate "Позиции" %}</h2>
+      <ul class="mt-2 divide-y divide-slate-200 dark:divide-slate-700">
+        {% for item, qty_field, budget_field in form.rows %}
+          <li class="py-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold">{{ item.title }}</p>
+                {% if item.source %}<p class="text-xs text-slate-600 dark:text-slate-400">{% blocktranslate with src=item.source %}Из калькулятора «{{ src }}»{% endblocktranslate %}</p>{% endif %}
+              </div>
+              <button type="submit" name="action" value="remove:{{ item.pk }}" formnovalidate class="btn btn-tertiary min-h-9 px-2 text-sm" aria-label="{% blocktranslate with name=item.title %}Удалить {{ name }}{% endblocktranslate %}">{% ui_icon "x-mark" "size-4" %} {% translate "Удалить" %}</button>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-x-3">
+              <div class="field mb-0">
+                <label class="field-label" for="{{ qty_field.id_for_label }}">{% translate "Количество" %}, {{ item.product.unit.short_name }}</label>
+                {{ qty_field }}
+                {% for e in qty_field.errors %}<p class="field-errors">{{ e }}</p>{% endfor %}
+              </div>
+              <div class="field mb-0">
+                <label class="field-label" for="{{ budget_field.id_for_label }}">{{ budget_field.label }}</label>
+                {{ budget_field }}
+                {% for e in budget_field.errors %}<p class="field-errors">{{ e }}</p>{% endfor %}
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="common-title">
+      <h2 id="common-title" class="text-xl">{% translate "Для всех позиций" %}</h2>
+      <div class="mt-2 grid gap-x-4 sm:grid-cols-2">
+        {% include "includes/field.html" with field=form.district %}
+        {% include "includes/field.html" with field=form.needed_by %}
+      </div>
+      {% include "includes/field.html" with field=form.comment %}
+      <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Бюджет и ваши данные дилеры не видят. Все цены — с учётом услуг платформы." %}</p>
+      <div class="flex flex-wrap gap-2">
+        {% if can_submit %}<button type="submit" name="action" value="submit" class="btn btn-primary">{% translate "Отправить заявку" %}</button>{% endif %}
+        <button type="submit" name="action" value="save" class="btn btn-secondary">{% translate "Сохранить черновик" %}</button>
+      </div>
+    </section>
+  </form>
+  {% else %}
+    <div class="card mt-4 text-center">
+      <p class="text-slate-600 dark:text-slate-400">{% translate "Черновик пуст. Посчитайте материалы в калькуляторе и нажмите «Добавить в заявку»." %}</p>
+      <a href="{% url 'calculators:list' %}" class="btn btn-primary mt-3">{% translate "Калькуляторы" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

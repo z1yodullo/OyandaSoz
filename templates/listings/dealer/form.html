@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% if listing.pk %}{% translate "Изменить товар" %}{% else %}{% translate "Новый товар" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'listings:dealer_list' %}" class="text-sm">← {% translate "Мои товары" %}</a>
+  <h1 class="page-title mt-2">{% if listing.pk %}{% translate "Изменить товар" %}{% else %}{% translate "Новый товар" %}{% endif %}</h1>
+
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+
+    <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">
+      {% translate "Выберите позицию из справочника." %}
+      <a href="{% url 'catalog:suggestions' %}">{% translate "Нужной позиции нет?" %}</a>
+    </p>
+    {% include "includes/field.html" with field=form.category %}
+    {% include "includes/field.html" with field=form.product %}
+    {% include "includes/field.html" with field=form.grade %}
+    <p class="-mt-2 mb-4 text-sm font-medium text-slate-700 dark:text-slate-300"><span id="unit-label">{% if form.unit %}{% blocktranslate with unit=form.unit.short_name %}Единица измерения: {{ unit }}{% endblocktranslate %}{% endif %}</span></p>
+
+    <div class="grid gap-x-4 sm:grid-cols-3">
+      {% include "includes/field.html" with field=form.price %}
+      {% include "includes/field.html" with field=form.stock_quantity %}
+      {% include "includes/field.html" with field=form.min_batch %}
+    </div>
+    {% include "includes/field.html" with field=form.description %}
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      {% include "includes/field.html" with field=form.warehouse_address %}
+      {% include "includes/field.html" with field=form.district %}
+    </div>
+
+    {% if listing.pk %}
+      {% with photos=listing.photos.all %}
+        {% if photos %}
+          <div class="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {% for photo in photos %}
+              <div class="relative">
+                <img src="{{ photo.thumb_url }}" alt="" class="aspect-square w-full rounded-lg object-cover">
+                <button type="submit" form="del-photo-{{ photo.pk }}" class="absolute top-1 right-1 rounded-full bg-white/90 dark:bg-slate-900/90 p-1 text-sm text-danger dark:text-red-300" aria-label="{% translate 'Удалить фото' %}">{% ui_icon "x-mark" "size-4" %}</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% endif %}
+    <div class="alert alert-info flex gap-2">{% ui_icon "camera" "size-5" %} {% translate "Загрузите реальное фото — такие товары чаще заказывают. Без фото покупатели видят картинку-пример с пометкой «Фото для примера»." %}</div>
+    {% include "includes/field.html" with field=form.photos %}
+    {% include "includes/field.html" with field=form.is_active %}
+
+    <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:justify-between">
+      <button type="submit" class="btn btn-primary">{% if listing.pk %}{% translate "Сохранить" %}{% else %}{% translate "Добавить товар" %}{% endif %}</button>
+      {% if listing.pk %}<a href="{% url 'listings:dealer_delete' listing.pk %}" class="btn btn-secondary text-red-600 dark:text-red-400">{% translate "Удалить товар" %}</a>{% endif %}
+    </div>
+  </form>
+
+  {# Отдельные формы удаления фото (вложенные формы в HTML запрещены) #}
+  {% if listing.pk %}
+    {% for photo in listing.photos.all %}
+      <form id="del-photo-{{ photo.pk }}" method="post" action="{% url 'listings:dealer_photo_delete' photo.pk %}" hidden>{% csrf_token %}</form>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

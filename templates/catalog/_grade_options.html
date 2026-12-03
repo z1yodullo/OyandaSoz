@@ -1,0 +1,6 @@
+{% load i18n %}{# Ответ HTMX: варианты марки; в форме дилера — ещё и единица измерения #}
+<option value="">{% if product and not grades %}{% translate "— без марки —" %}{% else %}{{ empty_label }}{% endif %}</option>
+{% for g in grades %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}
+{% if request.GET.mode == "form" %}
+  <span id="unit-label" hx-swap-oob="true">{% if product %}{% blocktranslate with unit=product.unit.short_name %}Единица измерения: {{ unit }}{% endblocktranslate %}{% endif %}</span>
+{% endif %}

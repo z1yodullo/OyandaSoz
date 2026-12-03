@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n ratings_tags %}
+
+{% block title %}{% translate "Мои оценки" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="{% url 'ratings:dealer_level' %}" class="text-sm">← {% translate "Мой уровень" %}</a>
+  <h1 class="page-title mt-2">{% translate "Мои оценки" %}</h1>
+  <p class="mb-4 text-sm text-slate-600 dark:text-slate-400">{% translate "Оценки качества товара от снабженцев. Кто поставил оценку, не показывается." %}</p>
+
+  {% if page.object_list %}
+    <ul class="space-y-3">
+      {% for r in page %}
+        <li class="card">
+          <div class="flex items-center justify-between gap-2">
+            <span>{% stars r.quality "text-lg" %}</span>
+            <span class="text-xs text-slate-600 dark:text-slate-400">{{ r.created_at|date:"d.m.Y" }}</span>
+          </div>
+          {% if r.comment and not r.comment_hidden %}<p class="mt-2 text-sm">{{ r.comment }}</p>
+          {% elif r.comment_hidden %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Комментарий скрыт модератором." %}</p>{% endif %}
+          {% with d=r.disputes.all|first %}
+            {% if d %}
+              <p class="mt-2 text-sm">{% translate "Спор" %}: <strong>{{ d.get_status_display }}</strong>{% if d.resolution %} — {{ d.resolution }}{% endif %}</p>
+            {% else %}
+              <details class="mt-2">
+                <summary class="cursor-pointer text-sm text-brand-700 dark:text-brand-400">{% translate "Оспорить оценку" %}</summary>
+                <form method="post" action="{% url 'ratings:dispute_review' r.pk %}" class="mt-2">
+                  {% csrf_token %}
+                  <div class="field mb-2"><label for="dispute-{{ r.pk }}" class="field-label">{% translate "Почему вы не согласны" %}</label>
+                    <textarea id="dispute-{{ r.pk }}" name="text" rows="3" minlength="10" maxlength="1000" required></textarea>
+                    <p class="field-help">{% translate "Модератор проверит заказ и может исключить оценку из рейтинга." %}</p></div>
+                  <button type="submit" class="btn btn-secondary">{% translate "Отправить спор" %}</button>
+                </form>
+              </details>
+            {% endif %}
+          {% endwith %}
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "includes/pagination.html" %}
+  {% else %}
+    <div class="card text-center text-slate-600 dark:text-slate-400">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}{% translate "Оценок пока нет. Они появятся после завершённых заказов." %}</div>
+  {% endif %}
+</div>
+{% endblock %}

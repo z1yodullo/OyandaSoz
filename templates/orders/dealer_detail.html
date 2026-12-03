@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Заказ" %} {{ order.number }}{% endblock %}
+
+{% block content %}
+{# Для дилера: только его цена и выплаты ему. Клиента, адрес и нашу цену не показываем. #}
+<div class="mx-auto max-w-2xl space-y-4">
+  <a href="{% url 'orders:dealer_list' %}" class="text-sm">← {% translate "Заказы" %}</a>
+  <div class="card">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="text-xs text-slate-600 dark:text-slate-400">{% translate "Заказ" %} {{ order.number }} · {{ order.created_at|date:"d.m.Y H:i" }}</p>
+        <h1>{{ order.title }}</h1>
+      </div>
+      {% include "orders/_status_badge.html" %}
+    </div>
+    <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Количество" %}</dt><dd>{{ order.quantity|qty }} {{ order.unit_name }}</dd>
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Ваша цена" %}</dt><dd>{{ order.dealer_price|money }} / {{ order.unit_name }}</dd>
+      <dt class="font-semibold">{% translate "Сумма вам" %}</dt><dd class="font-semibold tabular-nums">{{ order.dealer_total|money }}</dd>
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Выплачено" %}</dt><dd>{{ order.dealer_paid|money }}</dd>
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Осталось выплатить" %}</dt><dd>{{ order.dealer_due|money }}</dd>
+      <dt class="text-slate-600 dark:text-slate-400">{% translate "Желаемая дата" %}</dt><dd>{{ order.desired_date|date:"d.m.Y"|default:"—" }}</dd>
+    </dl>
+    <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Детали заказа согласует наш менеджер." %}</p>
+    <a href="{% url 'chat:client' %}?order={{ order.pk }}" class="btn btn-secondary mt-3">{% ui_icon "chat" "size-5" %} {% translate "Написать менеджеру" %}</a>
+  </div>
+  {% if payments %}
+    <div class="card">
+      <h2 class="mb-2 text-xl">{% translate "Выплаты вам" %}</h2>
+      <ul class="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+        {% for p in payments %}<li class="flex justify-between py-1.5"><span>{{ p.paid_at|date:"d.m.Y" }}</span><span>{{ p.amount|money }}</span></li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+  <div class="card">
+    <h2 class="mb-3 text-xl">{% translate "Ход заказа" %}</h2>
+    {% include "orders/_history.html" %}
+  </div>
+  {% if order.status == "cancelled" and order.cancel_fault == "dealer" %}
+    <div class="card">
+      <h2 class="text-xl">{% translate "Отменён по вашей вине" %}</h2>
+      {% if dispute %}
+        <p class="mt-1 text-sm">{% translate "Спор" %}: <strong>{{ dispute.get_status_display }}</strong>{% if dispute.resolution %} — {{ dispute.resolution }}{% endif %}</p>
+      {% else %}
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Это снижает ваш уровень доверия. Не согласны — оспорьте в течение 30 дней." %}</p>
+        <form method="post" action="{% url 'ratings:dispute_cancel' order.pk %}" class="mt-2">
+          {% csrf_token %}
+          <div class="field mb-2"><label for="dispute-text" class="field-label">{% translate "Почему отмена не по вашей вине" %}</label>
+            <textarea id="dispute-text" name="text" rows="3" minlength="10" maxlength="1000" required></textarea></div>
+          <button type="submit" class="btn btn-secondary">{% translate "Оспорить" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if claims %}
+    <div class="card mt-4">
+      <h2 class="mb-2 text-xl">{% translate "Претензии по заказу" %}</h2>
+      <ul class="space-y-1 text-sm">{% for claim in claims %}<li class="flex items-center justify-between gap-2"><a href="{% url 'claims:dealer_detail' claim.pk %}">{{ claim.number }} · {{ claim.get_kind_display }}</a>{% include "claims/_status.html" %}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

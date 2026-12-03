@@ -1,0 +1,249 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Заказ" %} {{ order.number }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:orders' %}" class="text-sm">← {% translate "Все заказы" %}</a>
+
+{# --- Шапка заказа --- #}
+<div class="mt-2 flex flex-wrap items-start justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="flex flex-wrap items-center gap-2">{% translate "Заказ" %} {{ order.number }} {% order_status_badge order.status %}</h1>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+      {{ order.created_at|date:"d.m.Y H:i" }} · {{ order.get_source_display }} ·
+      {% translate "Ответственный" %}: {% if order.manager %}<strong class="text-slate-800 dark:text-slate-200">{{ order.manager.get_full_name|default:order.manager.email }}</strong>{% else %}{% translate "не назначен" %}{% endif %}
+    </p>
+  </div>
+  {% if can_take %}
+    <form method="post" action="{% url 'panel:order_take' order.pk %}"
+          data-confirm="{% if order.manager %}{% blocktranslate with name=order.manager %}Сейчас ответственный — {{ name }}. Забрать заказ себе?{% endblocktranslate %}{% else %}{% translate 'Взять заказ в работу? Вы станете ответственным.' %}{% endif %}"
+          data-confirm-button="{% translate 'Взять в работу' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">{% ui_icon "hand" "size-5" %} {% translate "Взять в работу" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+{# --- Следующий шаг --- #}
+{% if next_steps %}
+<section class="card mt-4" aria-labelledby="next-title">
+  <h2 id="next-title" class="text-xl">{% translate "Следующий шаг" %}</h2>
+  <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+    {% for status, label, question, blocked in next_steps %}
+      {% if status == "cancelled" %}
+        <form method="post" action="{% url 'panel:order_status' order.pk %}" class="sm:ml-auto"
+              data-confirm="{{ question }}" data-confirm-reason="comment" data-confirm-button="{{ label }}" data-confirm-danger>
+          {% csrf_token %}<input type="hidden" name="status" value="{{ status }}">
+          <label for="cancel-fault" class="sr-only">{% translate "Чья вина" %}</label>
+          <select id="cancel-fault" name="cancel_fault" required class="mb-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+            <option value="">{% translate "Чья вина в отмене?" %}</option>
+            {% for v, l in cancel_faults %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-secondary w-full text-red-700 dark:text-red-300">{{ label }}</button>
+        </form>
+      {% elif blocked %}
+        <div class="flex flex-col">
+          <button type="button" class="btn btn-primary cursor-not-allowed opacity-60" disabled aria-describedby="blocked-{{ status }}">{{ label }}</button>
+          <p id="blocked-{{ status }}" class="mt-1 text-sm text-amber-900 dark:text-amber-300">{{ blocked }}</p>
+        </div>
+      {% else %}
+        <form method="post" action="{% url 'panel:order_status' order.pk %}" data-confirm="{{ question }}" data-confirm-button="{{ label }}">
+          {% csrf_token %}<input type="hidden" name="status" value="{{ status }}">
+          <button type="submit" class="btn btn-primary w-full px-6 py-3 text-base">{{ label }} →</button>
+        </form>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <div class="space-y-4 lg:col-span-2">
+
+    {# --- Клиент и дилер --- #}
+    <div class="grid gap-4 sm:grid-cols-2">
+      <section class="card">
+        <h2 class="text-xl">{% translate "Клиент" %}</h2>
+        {% with u=order.supplier.user %}
+        <dl class="mt-2 space-y-1 text-sm">
+          <div><dt class="sr-only">{% translate "Имя" %}</dt><dd class="font-medium">{{ u.get_full_name|default:u.email }}</dd></div>
+          {% if order.supplier.company_name %}<div><dd>{{ order.supplier.company_name }}</dd></div>{% endif %}
+          {% if u.phone %}<div><dd><a href="tel:{{ u.phone }}">{% ui_icon "phone" "size-4" %} {{ u.phone }}</a></dd></div>{% endif %}
+          <div><dd><a href="mailto:{{ u.email }}">{{ u.email }}</a></dd></div>
+        </dl>
+        {% endwith %}
+        <h3 class="mt-4 text-sm">{% translate "Доставка" %}</h3>
+        <p class="mt-1 text-sm">{{ order.delivery_address }}</p>
+        {% if order.desired_date %}<p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Желаемая дата" %}: {{ order.desired_date|date:"d.m.Y" }}</p>{% endif %}
+        {% if order.client_comment %}<p class="mt-2 rounded-lg bg-slate-100 p-2 text-sm dark:bg-slate-700 dark:text-slate-300">{% ui_icon "chat" "size-4" %} {{ order.client_comment }}</p>{% endif %}
+      </section>
+      <section class="card">
+        <h2 class="text-xl">{% translate "Дилер" %}</h2>
+        {% with d=order.dealer u=order.dealer.user %}
+        <dl class="mt-2 space-y-1 text-sm">
+          <div><dd class="font-medium">{{ d }}{% if d.is_trusted %} {% trusted_badge True %}{% endif %}</dd></div>
+          {% if u.get_full_name %}<div><dd>{{ u.get_full_name }}</dd></div>{% endif %}
+          {% if u.phone %}<div><dd><a href="tel:{{ u.phone }}">{% ui_icon "phone" "size-4" %} {{ u.phone }}</a></dd></div>{% endif %}
+          <div><dd><a href="mailto:{{ u.email }}">{{ u.email }}</a></dd></div>
+          {% if d.warehouse_address %}<div><dd>{% ui_icon "building" "size-4" %} {{ d.warehouse_address }}{% if d.district %}, {{ d.district }}{% endif %}</dd></div>{% endif %}
+        </dl>
+        {% endwith %}
+      </section>
+    </div>
+
+    {# --- Товар, цены и суммы --- #}
+    <section class="card">
+      <h2 class="text-xl">{% translate "Товар и цены" %}</h2>
+      <p class="mt-1 text-sm">{{ order.title }} — <strong>{{ order.quantity|floatformat:"-2" }} {{ order.unit_name }}</strong>
+        {% if order.listing %}· <a href="{% url 'listings:detail' order.listing.pk %}" target="_blank" rel="noopener">{% translate "карточка товара" %}</a>{% endif %}
+        {% if order.demand %}· {% translate "по заявке" %} №{{ order.demand.pk }}{% endif %}</p>
+      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
+        {% if show_dealer_price %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Цена дилера" %}</dt><dd class="font-medium tabular-nums">{{ order.dealer_price|money }}</dd></div>
+        {% endif %}
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Наценка" %}</dt><dd class="font-medium tabular-nums">{{ order.markup_percent|floatformat:"-2" }}%</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Наша цена" %}</dt><dd class="font-medium tabular-nums">{{ order.client_price|money }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Товар на сумму" %}</dt><dd class="tabular-nums">{{ order.goods_total|money }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Доставка" %}</dt><dd class="tabular-nums">{{ order.delivery_cost|money }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Итого клиенту" %}</dt><dd class="text-base font-bold tabular-nums">{{ order.client_total|money }}</dd></div>
+        {% if show_dealer_price %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Дилеру" %}</dt><dd class="tabular-nums">{{ order.dealer_total|money }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Наш доход" %}</dt><dd class="tabular-nums">{{ order.margin|money }}</dd></div>
+        {% endif %}
+      </dl>
+
+      {% if can_change and order.prices_editable %}
+        <details class="mt-4" {% if terms_form.errors %}open{% endif %}>
+          <summary class="cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-400">{% translate "Изменить условия" %}</summary>
+          <form method="post" action="{% url 'panel:order_terms' order.pk %}" class="mt-3">
+            {% csrf_token %}
+            {% include "includes/form_errors.html" with form=terms_form %}
+            <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">
+              {% translate "Меняйте наценку ИЛИ нашу цену — второе пересчитается само." %}
+            </p>
+            <div class="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
+              {% for field in terms_form %}{% include "includes/field.html" with field=field %}{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">{% translate "Сохранить условия" %}</button>
+          </form>
+        </details>
+      {% elif not order.prices_editable %}
+        <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% ui_icon "lock" "size-4" %} {% translate "Условия меняются, пока заказ «Новый» или «Согласован»." %}</p>
+      {% endif %}
+    </section>
+
+    {# --- Оплата --- #}
+    <section class="card">
+      <h2 class="text-xl">{% translate "Оплата наличными" %}</h2>
+      <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Предоплата" %} ({{ order.prepayment_percent|floatformat:"-2" }}%)</dt><dd class="tabular-nums">{{ order.prepayment_amount|money }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Получено" %}</dt><dd class="tabular-nums">{{ order.client_paid|money }}</dd></div>
+        {% if cancelled %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Вернуть клиенту" %}</dt><dd class="font-bold tabular-nums text-red-800 dark:text-red-300">{{ order.refund_due|money }}</dd></div>
+        {% else %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Не хватает до предоплаты" %}</dt><dd class="tabular-nums">{{ order.prepayment_due|money }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Клиент должен" %}</dt><dd class="font-bold tabular-nums">{{ order.client_due|money }}</dd></div>
+        {% endif %}
+        {% if show_dealer_price %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Выплачено дилеру" %}</dt><dd class="tabular-nums">{{ order.dealer_paid|money }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Должны дилеру" %}</dt><dd class="tabular-nums">{{ order.dealer_due|money }}</dd></div>
+        {% endif %}
+      </dl>
+
+      {% if payments %}
+        <ul class="mt-4 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+          {% for p in payments %}
+            <li class="py-2">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span>{{ p.paid_at|date:"d.m.Y" }} · {{ p.get_kind_display }}{% if p.is_reversal %} · {% badge _("сторно") "amber" %}{% endif %}{% if p.note %} · <span class="text-slate-600 dark:text-slate-400">{{ p.note }}</span>{% endif %}</span>
+                <span class="tabular-nums"><strong>{% if p.cash_effect > 0 %}+{% endif %}{{ p.cash_effect|money }}</strong>
+                  <span class="text-xs text-slate-600 dark:text-slate-400">· {{ p.created_by.get_full_name|default:p.created_by.email|default:"—" }}{% if p.cash_entry.receipt_no %} · {% translate "расписка" %} {{ p.cash_entry.receipt_no }}{% endif %}</span></span>
+              </div>
+              {% if can_pay and not p.is_reversal and not p.reversal %}
+                <form method="post" action="{% url 'panel:payment_reverse' p.pk %}" class="mt-1 text-right"
+                      data-confirm="{% translate 'Сторнировать платёж? Будет создана обратная запись в платежах и в кассе. Исходный платёж останется в истории.' %}"
+                      data-confirm-reason="reason" data-confirm-danger data-confirm-button="{% translate 'Сторнировать' %}">
+                  {% csrf_token %}<input type="hidden" name="reason" value="">
+                  <button type="submit" class="text-xs text-danger underline-offset-2 hover:underline dark:text-red-300">{% translate "Сторно (ошибка ввода)" %}</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% translate "Платежей пока нет." %}</p>
+      {% endif %}
+
+      {% if can_pay %}
+        <details class="mt-4" {% if payment_form.errors %}open{% endif %}>
+          <summary class="cursor-pointer text-sm font-medium text-brand-700 dark:text-brand-400">+ {% translate "Записать платёж" %}</summary>
+          <form method="post" action="{% url 'panel:order_payment' order.pk %}" class="mt-3"
+                data-confirm="{% translate 'Записать платёж? Сохранённый платёж нельзя изменить — ошибку исправляют сторно.' %}"
+                data-confirm-button="{% translate 'Записать' %}">
+            {% csrf_token %}
+            {% include "includes/form_errors.html" with form=payment_form %}
+            <div class="grid gap-x-4 sm:grid-cols-2">
+              {% for field in payment_form %}{% include "includes/field.html" with field=field %}{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">{% translate "Записать платёж" %}</button>
+          </form>
+        </details>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="space-y-4">
+    {# --- Чат с клиентом --- #}
+    <section class="card">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-xl">{% translate "Чат с клиентом" %}</h2>
+        {% if conversation %}<a href="{% url 'panel:chat_detail' conversation.pk %}?order={{ order.pk }}" class="text-sm">{% translate "Открыть" %} →</a>{% endif %}
+      </div>
+      {% if chat_messages %}
+        <ul class="mt-3 space-y-2 text-sm">
+          {% for m in chat_messages %}
+            <li class="rounded-lg px-3 py-2 {% if m.from_team %}bg-brand-50 dark:bg-brand-400/15{% else %}bg-slate-100 dark:bg-slate-700{% endif %}">
+              <span class="block text-xs text-slate-600 dark:text-slate-400">{% if m.from_team %}{{ m.sender.get_full_name|default:_("Команда") }}{% else %}{% translate "Клиент" %}{% endif %} · {{ m.created_at|date:"d.m H:i" }}</span>
+              {{ m.text|linebreaksbr }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Клиент ещё не писал в чат." %}</p>
+      {% endif %}
+    </section>
+
+    {% if order.status == "completed" %}{% include "panel/orders/_ratings.html" %}{% endif %}
+
+    {# --- Заметка команды --- #}
+    {% if can_change %}
+    <section class="card">
+      <h2 class="text-xl">{% translate "Заметка для команды" %}</h2>
+      <form method="post" action="{% url 'panel:order_note' order.pk %}" class="mt-2">
+        {% csrf_token %}
+        <div class="field mb-0">
+          <label for="{{ note_form.manager_note.id_for_label }}" class="sr-only">{% translate "Заметка" %}</label>
+          {{ note_form.manager_note }}
+          <p class="field-help">{% translate "Клиент и дилер её не видят." %}</p>
+        </div>
+        <button type="submit" class="btn btn-secondary mt-2">{% translate "Сохранить" %}</button>
+      </form>
+    </section>
+    {% endif %}
+
+    {# --- История статусов --- #}
+    <section class="card">
+      <h2 class="text-xl">{% translate "История" %}</h2>
+      <ol class="mt-3 space-y-3 border-l-2 border-slate-200 pl-4 text-sm dark:border-slate-700">
+        {% for h in history %}
+          <li>
+            <span class="flex flex-wrap items-center gap-2">{% order_status_badge h.to_status %}<span class="text-xs text-slate-600 dark:text-slate-400">{{ h.created_at|date:"d.m.Y H:i" }}</span></span>
+            <span class="mt-0.5 block text-slate-700 dark:text-slate-300">{{ h.changed_by.get_full_name|default:h.changed_by.email|default:_("система") }}{% if h.comment %} — {{ h.comment }}{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}

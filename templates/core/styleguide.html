@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+  Образец премиального «золотого» стиля (только суперадмину). Две колонки: левая — в теме сайта
+  (переключатель в шапке), правая — всегда тёмная (класс .dark на обёртке).
+{% endcomment %}
+{% block title %}{% translate "Образец стиля" %}{% endblock %}
+
+{% block content %}
+<div class="hero-glow -mx-4 px-4 pt-8 pb-10 sm:pt-12">
+  <p class="muted text-sm font-medium uppercase tracking-[0.04em]">{% translate "Только для суперадмина" %}</p>
+  <h1 class="mt-2 text-3xl sm:text-4xl">{% translate "Образец стиля OyandaSoz" %}</h1>
+  <span class="accent-line" aria-hidden="true"></span>
+  <p class="muted mt-4 max-w-2xl">
+    {% translate "Сдержанный «золотой» стиль для B2B. Левая колонка — в текущей теме сайта (переключите кнопкой в шапке), правая — всегда тёмная. Наведите курсор на кнопки, карточку и строки таблицы, пройдитесь по странице клавишей Tab — видна золотая рамка фокуса." %}
+  </p>
+</div>
+
+<div class="grid gap-6 pb-16 lg:grid-cols-2">
+  {% for t in themes %}
+  <section class="{% if t == 'dark' %}dark {% endif %}surface space-y-12 rounded-[14px] border border-line p-4 sm:p-6 dark:border-graphite-line"
+           aria-label="{% if t == 'dark' %}{% translate 'Тёмная тема' %}{% else %}{% translate 'Текущая тема' %}{% endif %}">
+    <h2 class="text-lg">{% if t == 'dark' %}{% translate "Тёмная тема" %}{% else %}{% translate "Текущая тема сайта" %}{% endif %}</h2>
+
+    {# --- Типографика --- #}
+    <div>
+      <h3 class="mb-3">{% translate "Типографика" %}</h3>
+      <p class="muted text-sm">Montserrat 700 · 40 / 28 / 20 px</p>
+      <p class="font-display text-[30px] font-bold leading-tight tracking-[-0.01em] lg:text-[40px]">{% translate "Заголовок H1" %}</p>
+      <p class="font-display text-[28px] font-bold leading-tight tracking-[-0.01em]">{% translate "Заголовок H2" %}</p>
+      <p class="font-display text-xl font-bold tracking-[-0.01em]">{% translate "Заголовок H3" %}</p>
+      <p class="muted mt-4 text-sm">Source Sans 3 · 400 / 600 / 700 · 16 px, 1.55</p>
+      <p class="mt-1">{% translate "Все строительные материалы в одном месте: цемент, арматура, кирпич и доставка на объект." %}</p>
+      <p class="mt-1 font-semibold">Ҳамаи маводҳои сохтмонӣ дар як ҷо</p>
+      <p class="mt-1 text-sm">Ҳ ҳ · Ҷ ҷ · Ӣ ӣ · Ӯ ӯ · Қ қ · Ғ ғ — {% translate "таджикские буквы" %}</p>
+      <p class="font-display mt-2 text-xl font-bold">Ҳамаи маводҳои сохтмонӣ дар як ҷо</p>
+      <p class="mt-3"><span class="text-sm muted">{% translate "Цена" %}:</span> <span class="num tabular-nums text-xl">1 234 567,80</span> <span class="num tabular-nums text-xl num-accent">98 765,40</span></p>
+    </div>
+
+    {# --- Палитра --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Палитра" %}</h3>
+      <div class="grid grid-cols-4 gap-2 text-xs sm:grid-cols-7">
+        <div><div class="h-12 rounded-lg border border-line bg-gold-50 dark:border-graphite-line"></div><p class="mt-1 font-semibold">50</p><p class="muted">#FBF7EE</p></div>
+        <div><div class="h-12 rounded-lg bg-gold-100"></div><p class="mt-1 font-semibold">100</p><p class="muted">#F3E9D2</p></div>
+        <div><div class="h-12 rounded-lg bg-gold-300"></div><p class="mt-1 font-semibold">300</p><p class="muted">#E3C98B</p></div>
+        <div><div class="h-12 rounded-lg bg-gold-500"></div><p class="mt-1 font-semibold">500</p><p class="muted">#C8A45C</p></div>
+        <div><div class="h-12 rounded-lg bg-gold-600"></div><p class="mt-1 font-semibold">600</p><p class="muted">#B08D45</p></div>
+        <div><div class="h-12 rounded-lg bg-gold-700"></div><p class="mt-1 font-semibold">700</p><p class="muted">#9C7A35</p></div>
+        <div><div class="h-12 rounded-lg bg-gold-800"></div><p class="mt-1 font-semibold">800</p><p class="muted">#7A5E26</p></div>
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+        <div class="rounded-lg border border-line bg-paper p-2 text-ink">{% translate "Фон" %} #FAFAF7</div>
+        <div class="rounded-lg border border-line bg-white p-2 text-ink">{% translate "Карточка" %} #FFFFFF</div>
+        <div class="rounded-lg border border-graphite-line bg-graphite p-2 text-night-text">{% translate "Графит" %} #0E1116</div>
+        <div class="rounded-lg border border-graphite-line bg-graphite-card p-2 text-night-text">{% translate "Карточка" %} #161A21</div>
+      </div>
+      <p class="mt-3 text-sm"><span class="text-gold-800 dark:text-gold-300 font-semibold">{% translate "Золотой текст" %}</span>
+        <span class="muted">— {% translate "на светлом только gold-800 (6,1:1), на тёмном только gold-300 (11,7:1)" %}</span></p>
+      <div class="mt-3 h-2 rounded-full bg-[image:var(--gradient-gold)]" title="linear-gradient(135deg, #E3C98B, #C8A45C, #9C7A35)"></div>
+      <p class="muted mt-1 text-xs">{% translate "Градиент — только CTA, линия под заголовком hero, бейдж «Эксперт», иконка активного пункта меню" %}</p>
+    </div>
+
+    {# --- Кнопки --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Кнопки" %}</h3>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class="btn btn-primary">{% translate "Заказать через нас" %}</button>
+        <button type="button" class="btn btn-secondary">{% translate "Написать менеджеру" %}</button>
+        <button type="button" class="btn btn-tertiary">{% translate "Подробнее" %}</button>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <button type="button" class="btn btn-danger">{% ui_icon "x-circle" "size-5" %}{% translate "Отменить заказ" %}</button>
+        <button type="button" class="btn btn-primary" disabled>{% translate "Недоступно" %}</button>
+        <button type="button" class="btn btn-secondary" disabled>{% translate "Недоступно" %}</button>
+      </div>
+      <p class="muted mt-2 text-xs">{% translate "Основная: градиент, тёмный текст, 44px, скругление 10px. Нажатие — scale(0.98), 150 мс." %}</p>
+    </div>
+
+    {# --- Поля форм --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Поля формы" %}</h3>
+      <div class="field">
+        <label class="field-label" for="sg-name-{{ t }}">{% translate "Товар" %}</label>
+        <input type="text" id="sg-name-{{ t }}" placeholder="{% translate 'Цемент М500' %}">
+        <p class="field-help">{% translate "Выберите из справочника" %}</p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="field">
+          <label class="field-label" for="sg-cat-{{ t }}">{% translate "Категория" %}</label>
+          <select id="sg-cat-{{ t }}"><option>{% translate "Цемент и смеси" %}</option><option>{% translate "Арматура" %}</option></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="sg-qty-{{ t }}">{% translate "Количество" %}</label>
+          <input type="number" id="sg-qty-{{ t }}" value="0" aria-invalid="true" aria-describedby="sg-qty-err-{{ t }}">
+          <p class="field-errors" id="sg-qty-err-{{ t }}">{% translate "Укажите количество больше нуля" %}</p>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="sg-comment-{{ t }}">{% translate "Комментарий" %}</label>
+        <textarea id="sg-comment-{{ t }}" rows="2"></textarea>
+      </div>
+      <div class="field radio-cards">
+        <div>
+          <label><input type="radio" name="sg-delivery-{{ t }}" checked>{% translate "Доставка" %}</label>
+          <label><input type="radio" name="sg-delivery-{{ t }}">{% translate "Самовывоз" %}</label>
+        </div>
+      </div>
+      <div class="field"><label class="flex items-center gap-2"><input type="checkbox" checked>{% translate "Паспорт не просрочен" %}</label></div>
+    </div>
+
+    {# --- Карточка товара --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Карточка товара" %}</h3>
+      <article class="card card-hover max-w-sm !p-0 overflow-hidden">
+        <div class="flex aspect-[4/3] items-center justify-center bg-gold-50 text-gold-700 dark:bg-graphite dark:text-gold-300">
+          {% ui_icon "cube" "size-12" %}
+        </div>
+        <div class="space-y-3 p-4">
+          <div class="flex flex-wrap gap-1.5">
+            {% level_badge "expert" %} {% trusted_badge %}
+          </div>
+          <h4 class="leading-snug">{% translate "Цемент М500 Д0, мешок 50 кг" %}</h4>
+          <p class="muted flex items-center gap-1 text-sm">{% ui_icon "pin" "size-4" %}{% translate "Склад: Сино" %} · ★ 4,8 · 23 {% translate "оценки" %}</p>
+          <div class="flex items-end justify-between gap-3">
+            <p><span class="num text-2xl tabular-nums">78,50</span> <span class="muted text-sm">{% translate "сомони / мешок" %}</span></p>
+          </div>
+          <a href="#" class="btn btn-primary btn-block">{% translate "Заказать через нас" %}</a>
+        </div>
+      </article>
+    </div>
+
+    {# --- Бейджи --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Бейджи" %}</h3>
+      <p class="muted mb-2 text-xs">{% translate "Уровни дилера" %}</p>
+      <div class="flex flex-wrap gap-2">
+        {% level_badge "newcomer" %} {% level_badge "experienced" %} {% level_badge "expert" %}
+      </div>
+      <p class="muted mt-4 mb-2 text-xs">{% translate "Статусы (цвет + иконка + текст)" %}</p>
+      <div class="flex flex-wrap gap-2">
+        <span class="chip border-line bg-slate-100 text-slate-700 dark:border-graphite-line dark:bg-slate-700/40 dark:text-slate-200">{% ui_icon "clock" "size-3.5" %}{% translate "Новый" %}</span>
+        <span class="chip border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300">{% ui_icon "info" "size-3.5" %}{% translate "В доставке" %}</span>
+        <span class="chip border-brand-green-200 bg-brand-green-50 text-brand-green-800 dark:border-brand-green-400/30 dark:bg-brand-green-400/10 dark:text-brand-green-300">{% ui_icon "check-circle" "size-3.5" %}{% translate "Завершён" %}</span>
+        <span class="chip border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">{% ui_icon "warning" "size-3.5" %}{% translate "На проверке" %}</span>
+        <span class="chip border-red-200 bg-red-50 text-danger dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">{% ui_icon "x-circle" "size-3.5" %}{% translate "Отменён" %}</span>
+      </div>
+    </div>
+
+    {# --- Таблица --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Таблица (панель)" %}</h3>
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead><tr><th>№</th><th>{% translate "Клиент" %}</th><th>{% translate "Статус" %}</th><th class="text-right">{% translate "Сумма" %}</th></tr></thead>
+          <tbody>
+            <tr><td class="num">000124</td><td>ООО «Сохтмон»</td><td>{% translate "Новый" %}</td><td class="num text-right">12 450,00</td></tr>
+            <tr><td class="num">000123</td><td>Каримов А.</td><td>{% translate "В доставке" %}</td><td class="num text-right">3 920,50</td></tr>
+            <tr><td class="num">000122</td><td>ИП Рахимов</td><td>{% translate "Завершён" %}</td><td class="num text-right">870,00</td></tr>
+          </tbody>
+          <tfoot><tr><td colspan="3" class="font-semibold">{% translate "Итого" %}</td><td class="num num-accent text-right">17 240,50</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    {# --- Меню панели --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Меню панели" %}</h3>
+      <nav class="max-w-xs space-y-1" aria-label="{% translate 'Пример меню' %}">
+        <a href="#" class="nav-item"><span class="nav-icon">{% ui_icon "home" "size-5" %}</span>{% translate "Главная" %}</a>
+        <a href="#" class="nav-item" aria-current="page"><span class="nav-icon">{% ui_icon "cube" "size-5" %}</span>{% translate "Заказы" %}</a>
+        <a href="#" class="nav-item"><span class="nav-icon">{% ui_icon "chat" "size-5" %}</span>{% translate "Чаты" %}</a>
+      </nav>
+    </div>
+
+    {# --- Уведомления --- #}
+    <div>
+      <h3 class="mb-3 text-base">{% translate "Уведомления" %}</h3>
+      <div class="alert alert-success flex gap-2">{% ui_icon "check-circle" "size-5 shrink-0" %}<span>{% translate "Заказ №000124 оформлен. Менеджер свяжется с вами." %}</span></div>
+      <div class="alert alert-info flex gap-2">{% ui_icon "info" "size-5 shrink-0" %}<span>{% translate "Цена может быть неактуальной — уточните у менеджера." %}</span></div>
+      <div class="alert alert-warning flex gap-2">{% ui_icon "warning" "size-5 shrink-0" %}<span>{% translate "Документы на проверке." %}</span></div>
+      <div class="alert alert-error flex gap-2">{% ui_icon "x-circle" "size-5 shrink-0" %}<span>{% translate "Паспорт просрочен — загрузите новый." %}</span></div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

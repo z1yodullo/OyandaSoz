@@ -1,0 +1,110 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Заказы" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1>{% translate "Заказы" %}</h1>
+  {% if can_add %}<a href="{% url 'panel:order_phone' %}" class="btn btn-primary">+ {% translate "Заказ по телефону" %}</a>{% endif %}
+</div>
+
+{# --- Быстрые фильтры --- #}
+<nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="{% translate 'Быстрые фильтры' %}">
+  <a href="?manager=me&status=active" class="rounded-full border px-3 py-1.5 no-underline hover:no-underline {% if state.values.manager == 'me' %}border-brand-600 bg-brand-50 text-brand-800 dark:border-brand-400 dark:bg-brand-400/15 dark:text-brand-300{% else %}border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300{% endif %}">{% translate "Мои заказы" %}</a>
+  <a href="?status=new" class="rounded-full border px-3 py-1.5 no-underline hover:no-underline {% if state.values.status == 'new' and not state.values.manager %}border-brand-600 bg-brand-50 text-brand-800 dark:border-brand-400 dark:bg-brand-400/15 dark:text-brand-300{% else %}border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300{% endif %}">{% translate "Новые" %}</a>
+  <a href="?manager=none&status=active" class="rounded-full border px-3 py-1.5 no-underline hover:no-underline {% if state.values.manager == 'none' %}border-brand-600 bg-brand-50 text-brand-800 dark:border-brand-400 dark:bg-brand-400/15 dark:text-brand-300{% else %}border-slate-300 text-slate-700 dark:border-slate-600 dark:text-slate-300{% endif %}">{% translate "Без менеджера" %}</a>
+  <a href="?reset=1" class="rounded-full px-3 py-1.5 text-slate-600 no-underline hover:no-underline dark:text-slate-400">{% translate "Сбросить фильтры" %}</a>
+</nav>
+
+{# --- Фильтры --- #}
+<form method="get" class="card mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+  <div class="lg:col-span-2">
+    <label for="f-q" class="field-label">{% translate "Поиск" %}</label>
+    <input id="f-q" type="search" name="q" value="{{ state.values.q }}" placeholder="{% translate '№, товар, клиент, телефон' %}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <div>
+    <label for="f-status" class="field-label">{% translate "Статус" %}</label>
+    <select id="f-status" name="status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>
+      <option value="active" {% if state.values.status == "active" %}selected{% endif %}>{% translate "В работе (не закрытые)" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if state.values.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="f-manager" class="field-label">{% translate "Менеджер" %}</label>
+    <select id="f-manager" name="manager" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>
+      <option value="me" {% if state.values.manager == "me" %}selected{% endif %}>{% translate "Мои" %}</option>
+      <option value="none" {% if state.values.manager == "none" %}selected{% endif %}>{% translate "Без менеджера" %}</option>
+      {% for s in staff %}<option value="{{ s.pk }}" {% if state.values.manager == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.get_full_name|default:s.email }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="f-from" class="field-label">{% translate "Создан с" %}</label>
+    <input id="f-from" type="date" name="date_from" value="{{ state.values.date_from }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <div>
+    <label for="f-to" class="field-label">{% translate "по" %}</label>
+    <input id="f-to" type="date" name="date_to" value="{{ state.values.date_to }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <input type="hidden" name="sort" value="{{ state.sort }}">
+  <div class="sm:col-span-2 lg:col-span-6"><button type="submit" class="btn btn-primary w-full sm:w-auto">{% translate "Показать" %}</button></div>
+</form>
+
+{% if page.object_list %}
+  {# --- Телефон: карточки --- #}
+  <ul class="mt-4 space-y-3 lg:hidden">
+    {% for order in page %}
+      <li>
+        <a href="{% url 'panel:order_detail' order.pk %}" class="card block no-underline hover:no-underline">
+          <span class="flex items-start justify-between gap-2">
+            <span class="font-semibold text-slate-900 dark:text-slate-100">{{ order.number }}</span>
+            {% order_status_badge order.status %}
+          </span>
+          <span class="mt-1 block text-sm text-slate-800 dark:text-slate-200">{{ order.title }}</span>
+          <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{{ order.supplier.user.get_full_name|default:order.supplier.user.email }} · {{ order.created_at|date:"d.m.Y H:i" }}</span>
+          <span class="mt-2 flex justify-between text-sm">
+            <span class="font-semibold tabular-nums">{{ order.client_total|money }}</span>
+            <span class="text-slate-600 dark:text-slate-400">{% if order.manager %}{{ order.manager.get_full_name|default:order.manager.email }}{% else %}{% translate "без менеджера" %}{% endif %}</span>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {# --- Компьютер: таблица --- #}
+  <div class="card mt-4 hidden overflow-x-auto p-0 lg:block">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+        <tr>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Заказ" %}</th>
+          {% translate "Дата" as l %}{% include "panel/includes/sort_th.html" with key="date" label=l %}
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Клиент" %}</th>
+          {% translate "Сумма" as l %}{% include "panel/includes/sort_th.html" with key="total" label=l align="right" %}
+          <th scope="col" class="px-3 py-2 text-right font-medium">{% translate "Долг клиента" %}</th>
+          {% translate "Статус" as l %}{% include "panel/includes/sort_th.html" with key="status" label=l %}
+          {% translate "Менеджер" as l %}{% include "panel/includes/sort_th.html" with key="manager" label=l %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+        {% for order in page %}
+          <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+            <td class="px-3 py-2"><a href="{% url 'panel:order_detail' order.pk %}" class="font-semibold">{{ order.number }}</a><span class="block max-w-xs truncate text-slate-600 dark:text-slate-400">{{ order.title }}</span></td>
+            <td class="whitespace-nowrap px-3 py-2">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+            <td class="px-3 py-2">{{ order.supplier.user.get_full_name|default:order.supplier.user.email }}{% if order.source == "phone" %} <span class="text-xs text-slate-600 dark:text-slate-400">· {% translate "по телефону" %}</span>{% endif %}</td>
+            <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ order.client_total|money }}</td>
+            <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{% if order.client_due %}{{ order.client_due|money }}{% else %}—{% endif %}</td>
+            <td class="px-3 py-2">{% order_status_badge order.status %}</td>
+            <td class="px-3 py-2">{% if order.manager %}{{ order.manager.get_full_name|default:order.manager.email }}{% else %}<span class="text-slate-600 dark:text-slate-400">—</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/includes/pager.html" with page=page state=state %}
+{% else %}
+  {% translate "Заказов не найдено" as t %}{% translate "Измените фильтры или сбросьте их. Новые заказы с сайта появятся здесь сами." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

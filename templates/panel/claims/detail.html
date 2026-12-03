@@ -1,0 +1,89 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Претензия" %} {{ claim.number }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:claims' %}" class="text-sm">← {% translate "Претензии" %}</a>
+<div class="mt-2 flex flex-wrap items-start justify-between gap-2">
+  <h1>{% translate "Претензия" %} {{ claim.number }} · {{ claim.get_kind_display }}</h1>
+  {% include "claims/_status.html" %}
+</div>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Открыта" %} {{ claim.created_at|date:"d.m.Y H:i" }} · {% translate "ответственный" %}: {% if claim.manager %}{{ claim.manager.get_full_name|default:claim.manager.email }}{% else %}—{% endif %}</p>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <div class="space-y-4 lg:col-span-2">
+    <section class="card">
+      <h2 class="text-xl">{% translate "Описание покупателя" %}</h2>
+      <p class="mt-2 whitespace-pre-line">{{ claim.description }}</p>
+      {% if photos %}
+        <ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {% for photo in photos %}<li><a href="{% url 'claims:photo' photo.pk %}" target="_blank" rel="noopener"><img src="{% url 'claims:photo' photo.pk %}" alt="{% translate 'Фото к претензии' %}" class="aspect-square w-full rounded-[10px] object-cover" loading="lazy"></a></li>{% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2 class="text-xl">{% translate "Объяснение дилера" %}</h2>
+      {% if claim.dealer_explanation %}<p class="mt-2 whitespace-pre-line">{{ claim.dealer_explanation }}</p>
+        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ claim.dealer_explained_at|date:"d.m.Y H:i" }}</p>
+      {% else %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Дилер пока не ответил." %}</p>{% endif %}
+    </section>
+
+    {% if claim.decision %}
+      <section class="card border-brand-300">
+        <h2 class="text-xl">{% translate "Решение" %}: {{ claim.get_decision_display }}</h2>
+        <p class="mt-2 whitespace-pre-line">{{ claim.decision_comment }}</p>
+        <dl class="mt-3 grid gap-1 text-sm sm:grid-cols-2">
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Виновник" %}</dt><dd>{{ claim.get_culprit_display }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Сумма клиента уменьшена на" %}</dt><dd class="num">{{ claim.refund_amount|money }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Выдано наличными" %}</dt><dd class="num">{{ claim.cash_refund|money }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Удержано с дилера" %}</dt><dd class="num">{{ claim.dealer_deduction|money }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Решил" %}</dt><dd>{% if claim.resolved_by %}{{ claim.resolved_by.get_full_name|default:claim.resolved_by.email }}{% endif %} · {{ claim.resolved_at|date:"d.m.Y H:i" }}</dd></div>
+        </dl>
+        {% if order.dealer_overpaid %}<div class="alert alert-warning mt-3 mb-0">{% blocktranslate with s=order.dealer_overpaid|money %}Дилеру выплачено больше, чем причитается после удержания: {{ s }}. Договоритесь о возврате.{% endblocktranslate %}</div>{% endif %}
+      </section>
+    {% elif can_change %}
+      <section class="card">
+        <h2 class="text-xl">{% translate "Решение" %}</h2>
+        {% if claim.status == "open" %}
+          <form method="post" action="{% url 'panel:claim_take' claim.pk %}" class="mt-2">{% csrf_token %}<button type="submit" class="btn btn-secondary">{% translate "Взять в работу" %}</button></form>
+        {% endif %}
+        <form method="post" action="{% url 'panel:claim_resolve' claim.pk %}" class="mt-3"
+              data-confirm="{% translate 'Сохранить решение? Возврат сразу изменит суммы заказа и кассу — исправить можно только сторно.' %}">
+          {% csrf_token %}
+          {% include "includes/form_errors.html" with form=form %}
+          {% include "includes/field.html" with field=form.decision %}
+          {% include "includes/field.html" with field=form.amount %}
+          {% include "includes/field.html" with field=form.culprit %}
+          {% include "includes/field.html" with field=form.comment %}
+          <p class="mb-3 text-sm text-slate-600 dark:text-slate-400">{% blocktranslate with t=order.client_total|money p=order.client_paid|money %}Сумма клиента сейчас {{ t }}, оплачено {{ p }}. Возврат уменьшает сумму; наличными выдаётся только переплата — из вашей кассы. Вина дилера — удержание с дилера и штраф в рейтинге.{% endblocktranslate %}</p>
+          <button type="submit" class="btn btn-primary">{% translate "Сохранить решение" %}</button>
+        </form>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-4">
+    <section class="card text-sm">
+      <h2 class="text-xl">{% translate "Заказ" %} <a href="{% url 'panel:order_detail' order.pk %}">{{ order.number }}</a></h2>
+      <p class="mt-1">{{ order.title }} · {{ order.quantity|qty }} {{ order.unit_name }}</p>
+      <p class="mt-1">{% order_status_badge order.status %}</p>
+      <dl class="mt-2 space-y-1">
+        <div class="flex justify-between"><dt>{% translate "Сумма клиента" %}</dt><dd class="num">{{ order.client_total|money }}</dd></div>
+        <div class="flex justify-between"><dt>{% translate "Оплачено" %}</dt><dd class="num">{{ order.client_paid|money }}</dd></div>
+        {% if show_dealer_price %}<div class="flex justify-between"><dt>{% translate "Сумма дилеру" %}</dt><dd class="num">{{ order.dealer_total|money }}</dd></div>{% endif %}
+      </dl>
+    </section>
+    <section class="card text-sm">
+      <h2 class="text-xl">{% translate "Покупатель" %}</h2>
+      <p class="mt-1">{{ order.supplier.company_name|default:order.supplier.user.get_full_name }}</p>
+      <p>{{ order.supplier.user.email }}{% if order.supplier.user.phone %} · {{ order.supplier.user.phone }}{% endif %}</p>
+    </section>
+    <section class="card text-sm">
+      <h2 class="text-xl">{% translate "Дилер" %}</h2>
+      <p class="mt-1">{{ order.dealer }}</p>
+      <p>{{ order.dealer.user.email }}{% if order.dealer.user.phone %} · {{ order.dealer.user.phone }}{% endif %}</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

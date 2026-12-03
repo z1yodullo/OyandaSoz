@@ -1,0 +1,38 @@
+{% load i18n ratings_tags %}{# Оценки по завершённому заказу: снабженца и внутренняя оценка дилера менеджером #}
+<section class="card" aria-labelledby="ratings-title">
+  <h2 id="ratings-title" class="text-xl">{% translate "Оценки" %}</h2>
+  {% if review %}
+    <p class="mt-2 text-sm">{% translate "Снабженец" %}: {% translate "качество" %} {% stars review.quality %} · {% translate "обслуживание" %} {% stars review.service %}</p>
+    {% if review.comment %}<p class="mt-1 text-sm {% if review.comment_hidden %}line-through text-slate-600 dark:text-slate-400{% endif %}">{{ review.comment }}</p>{% endif %}
+  {% else %}
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Снабженец ещё не оценил заказ." %}</p>
+  {% endif %}
+
+  <h3 class="mt-4 text-sm">{% translate "Внутренняя оценка дилера" %}
+    {% translate "Снабженцы и дилер её не видят. Влияет на trust score дилера." as tip %}{% include "panel/includes/hint.html" with text=tip %}</h3>
+  {% if can_assess %}
+    <form method="post" action="{% url 'panel:order_assess' order.pk %}" class="mt-2 space-y-2 text-sm">
+      {% csrf_token %}
+      <fieldset class="flex flex-wrap items-center gap-3"><legend class="sr-only">{% translate "Отгрузил вовремя" %}</legend>
+        <span class="w-44">{% translate "Отгрузил вовремя" %}</span>
+        <label class="flex items-center gap-1"><input type="radio" name="on_time" value="yes" required {% if assessment and assessment.on_time %}checked{% endif %}> {% translate "да" %}</label>
+        <label class="flex items-center gap-1"><input type="radio" name="on_time" value="no" {% if assessment and not assessment.on_time %}checked{% endif %}> {% translate "нет" %}</label>
+      </fieldset>
+      <fieldset class="flex flex-wrap items-center gap-3"><legend class="sr-only">{% translate "Сорт и количество совпали" %}</legend>
+        <span class="w-44">{% translate "Сорт и количество совпали" %}</span>
+        <label class="flex items-center gap-1"><input type="radio" name="matched" value="yes" required {% if assessment and assessment.matched %}checked{% endif %}> {% translate "да" %}</label>
+        <label class="flex items-center gap-1"><input type="radio" name="matched" value="no" {% if assessment and not assessment.matched %}checked{% endif %}> {% translate "нет" %}</label>
+      </fieldset>
+      <fieldset class="flex flex-wrap items-center gap-3"><legend class="sr-only">{% translate "Был проблемный" %}</legend>
+        <span class="w-44">{% translate "Был проблемный" %}</span>
+        <label class="flex items-center gap-1"><input type="radio" name="problematic" value="yes" required {% if assessment and assessment.problematic %}checked{% endif %}> {% translate "да" %}</label>
+        <label class="flex items-center gap-1"><input type="radio" name="problematic" value="no" {% if assessment and not assessment.problematic %}checked{% endif %}> {% translate "нет" %}</label>
+      </fieldset>
+      <div class="field mb-0"><label for="assess-comment" class="sr-only">{% translate "Комментарий" %}</label>
+        <textarea id="assess-comment" name="comment" rows="2" placeholder="{% translate 'Комментарий (необязательно)' %}">{% if assessment %}{{ assessment.comment }}{% endif %}</textarea></div>
+      <button type="submit" class="btn btn-secondary">{% if assessment %}{% translate "Обновить оценку" %}{% else %}{% translate "Сохранить оценку" %}{% endif %}</button>
+    </form>
+  {% elif assessment %}
+    <p class="mt-1 text-sm">{% check_mark assessment.on_time %} {% translate "вовремя" %} · {% check_mark assessment.matched %} {% translate "совпало" %}{% if assessment.problematic %} · {% ui_icon "warning" "size-4 text-amber-700 dark:text-amber-300" %} {% translate "проблемный" %}{% endif %}</p>
+  {% endif %}
+</section>

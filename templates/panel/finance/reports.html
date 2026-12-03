@@ -1,0 +1,56 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Прибыль и движение денег" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Финансы" %}</h1>
+{% include "panel/finance/_tabs.html" %}
+
+<form method="get" class="mt-4 flex flex-wrap items-end gap-2">
+  <div class="field mb-0"><label for="r-from" class="field-label">{% translate "С" %}</label><input id="r-from" type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}"></div>
+  <div class="field mb-0"><label for="r-to" class="field-label">{% translate "По" %}</label><input id="r-to" type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}"></div>
+  <button type="submit" class="btn btn-secondary">{% translate "Показать" %}</button>
+</form>
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <section class="card" aria-labelledby="pnl-title">
+    <h2 id="pnl-title" class="text-xl">{% translate "Прибыль и убытки" %}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% blocktranslate count n=pnl.orders %}По {{ n }} заказу, отгруженному в периоде{% plural %}По {{ n }} заказам, отгруженным в периоде{% endblocktranslate %}</p>
+    <dl class="mt-3 space-y-1 text-sm">
+      <div class="flex justify-between"><dt>{% translate "Продажи клиентам (товар)" %}</dt><dd class="num">{{ pnl.goods|money }}</dd></div>
+      <div class="flex justify-between"><dt>{% translate "Себестоимость (цена дилеров)" %}</dt><dd class="num">−{{ pnl.dealer|money }}</dd></div>
+      <div class="flex justify-between font-semibold"><dt>{% translate "Наценка" %}</dt><dd class="num">{{ pnl.margin|money }}</dd></div>
+      <div class="flex justify-between"><dt>{% translate "Доставка, оплаченная клиентами" %}</dt><dd class="num">{{ pnl.delivery_income|money }}</dd></div>
+      {% if pnl.claim_refunds %}<div class="flex justify-between"><dt>{% translate "Возвраты клиентам по претензиям" %}</dt><dd class="num">−{{ pnl.claim_refunds|money }}</dd></div>{% endif %}
+      {% if pnl.claim_deductions %}<div class="flex justify-between"><dt>{% translate "Удержано с дилеров по претензиям" %}</dt><dd class="num">{{ pnl.claim_deductions|money }}</dd></div>{% endif %}
+      {% for name, amount in pnl.expenses %}
+        <div class="flex justify-between"><dt>{% translate "Расход" %}: {{ name }}</dt><dd class="num">−{{ amount|money }}</dd></div>
+      {% endfor %}
+      <div class="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold dark:border-slate-700"><dt>{% translate "Прибыль" %}</dt>
+        <dd class="num-accent {% if pnl.profit < 0 %}text-danger dark:text-red-300{% endif %}">{{ pnl.profit|money }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="flow-title">
+    <h2 id="flow-title" class="text-xl">{% translate "Движение денег (все кассы)" %}</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="table w-full text-sm">
+        <thead><tr><th scope="col" class="text-left">{% translate "Основание" %}</th><th scope="col" class="text-right">{% translate "Приход" %}</th><th scope="col" class="text-right">{% translate "Расход" %}</th></tr></thead>
+        <tbody>
+          <tr><td class="font-semibold">{% translate "Остаток на начало" %}</td><td class="num text-right" colspan="2">{{ flow.opening|money }}</td></tr>
+          {% for name, income, outcome in flow.rows %}
+            <tr><td>{{ name }}</td><td class="num text-right">{% if income %}{{ income|money }}{% endif %}</td><td class="num text-right">{% if outcome %}{{ outcome|money }}{% endif %}</td></tr>
+          {% endfor %}
+          <tr><td class="font-semibold">{% translate "Остаток на конец" %}</td><td class="num-accent text-right" colspan="2">{{ flow.closing|money }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Сейчас в пути (передачи без подтверждения)" %}: <span class="num">{{ flow.in_transit|money }}</span></p>
+    {% if flow.holders %}
+      <h3 class="mt-4">{% translate "На руках сейчас" %}</h3>
+      <ul class="mt-2 space-y-1 text-sm">{% for name, total in flow.holders %}<li class="flex justify-between"><span>{{ name }}</span><span class="num">{{ total|money }}</span></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "allauth/layouts/base.html" %}
+{% load i18n %}
+{% comment %}
+  Подтверждение email кодом (ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED). Контекст allauth:
+  verify_form (поле code), email, can_resend, can_change + change_form, cancel_url, redirect_field.
+{% endcomment %}
+{% block head_title %}{% translate "Подтверждение email" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Введите код из письма" %}</h1>
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+  {% blocktranslate %}Мы отправили код из 6 цифр на <strong class="text-slate-900 dark:text-slate-100">{{ email }}</strong>. Код действует 15 минут.{% endblocktranslate %}
+</p>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Не пришло? Проверьте папку «Спам» или запросите новый код." %}</p>
+
+<form method="post" action="{% url 'account_email_verification_sent' %}" class="mt-5">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" with form=verify_form %}
+  <div class="field">
+    <label for="id_code" class="field-label">{% translate "Код" %}</label>
+    <input id="id_code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="8" required
+           autocomplete="one-time-code" autofocus value="{{ verify_form.code.value|default:'' }}"
+           class="text-center text-2xl font-semibold tracking-[0.4em]">
+    {% for error in verify_form.code.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}
+  </div>
+  {{ redirect_field }}
+  <button type="submit" class="btn btn-primary btn-block">{% translate "Подтвердить" %}</button>
+</form>
+
+<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-between">
+  {% if can_resend %}
+    <form method="post" action="{% url 'account_email_verification_sent' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="resend">
+      {{ redirect_field }}
+      <button type="submit" class="btn btn-secondary w-full">{% translate "Отправить новый код" %}</button>
+    </form>
+  {% endif %}
+  {% if cancel_url %}
+    <a href="{{ cancel_url }}" class="btn btn-secondary">{% translate "Отмена" %}</a>
+  {% else %}
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'account_login' %}">
+      <button type="submit" class="btn btn-secondary w-full">{% translate "Отмена" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if can_change %}
+  <details class="mt-5" {% if change_form.errors %}open{% endif %}>
+    <summary class="cursor-pointer text-sm text-brand-700 dark:text-brand-400">{% translate "Ошиблись в адресе? Указать другой email" %}</summary>
+    <form method="post" action="{% url 'account_email_verification_sent' %}" class="mt-3">
+      {% csrf_token %}
+      {% include "includes/form_errors.html" with form=change_form %}
+      {% for field in change_form %}{% include "includes/field.html" with field=field %}{% endfor %}
+      {{ redirect_field }}
+      <button type="submit" name="action" value="change" class="btn btn-secondary">{% translate "Отправить код на этот адрес" %}</button>
+    </form>
+  </details>
+{% endif %}
+{% endblock %}

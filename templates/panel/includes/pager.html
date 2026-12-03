@@ -1,0 +1,8 @@
+{% load i18n panel_tags %}{# Пагинация таблицы панели (сохраняет фильтры и сортировку). Параметры: page, state #}
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-4 flex items-center justify-between gap-2 text-sm" aria-label="{% translate 'Страницы' %}">
+  {% if page.has_previous %}<a href="{% page_url state page.previous_page_number %}" class="btn btn-secondary">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+  <span class="text-slate-600 dark:text-slate-400">{% blocktranslate with n=page.number total=page.paginator.num_pages count=page.paginator.count %}Стр. {{ n }} из {{ total }} · всего {{ count }}{% endblocktranslate %}</span>
+  {% if page.has_next %}<a href="{% page_url state page.next_page_number %}" class="btn btn-secondary">{% translate "Дальше" %} →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

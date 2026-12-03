@@ -1,0 +1,84 @@
+{% extends "panel/base.html" %}
+{% load i18n static ui panel_tags %}
+
+{% block title %}{{ client.get_full_name|default:client.email }} · {% translate "Чат" %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:chats' %}" class="text-sm">← {% translate "Все диалоги" %}</a>
+
+<div class="mt-2 grid gap-4 lg:grid-cols-3">
+  {# --- Диалог: те же id, что у клиента, — static/js/chat.js (WebSocket) работает без изменений --- #}
+  <div id="chat" data-conversation="{{ conversation.pk }}" class="flex flex-col lg:col-span-2">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1>{{ client.get_full_name|default:client.email }}</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400">{{ conversation.get_kind_display }} · {% translate "ответственный" %}:
+          {% with a=conversation.assigned_to %}{% if a %}{{ a.get_full_name|default:a.email }}{% else %}{% translate "не назначен" %}{% endif %}{% endwith %}</p>
+      </div>
+      {% if conversation.assigned_to_id != user.pk %}
+        <form method="post" action="{% url 'panel:chat_assign' conversation.pk %}">{% csrf_token %}
+          <button type="submit" class="btn btn-secondary">{% translate "Взять себе" %}</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <p id="chat-status" class="alert alert-warning" hidden>{% translate "Нет соединения — сообщения отправятся обычным способом, новые появятся после обновления страницы." %}</p>
+
+    <div id="chat-log" class="h-[60dvh] space-y-2 overflow-y-auto rounded-[14px] border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
+      {% for m in chat_messages %}
+        {% include "chat/_message.html" with viewer=user %}
+      {% empty %}
+        <p id="chat-empty" class="py-10 text-center text-sm text-slate-600 dark:text-slate-400">{% translate "Сообщений пока нет." %}</p>
+      {% endfor %}
+    </div>
+
+    <form id="chat-form" method="post" class="mt-3">
+      {% csrf_token %}
+      {% if context_listing %}
+        <input type="hidden" name="listing" value="{{ context_listing.pk }}">
+        <p id="chat-context" class="mb-2 inline-block rounded-lg bg-slate-100 px-2 py-1 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-300">{% ui_icon "cube" "size-3.5" %} {% translate "О товаре" %}: {{ context_listing.title }}</p>
+      {% endif %}
+      {% if context_order %}
+        <input type="hidden" name="order" value="{{ context_order.pk }}">
+        <p id="chat-context" class="mb-2 inline-block rounded-lg bg-slate-100 px-2 py-1 text-xs text-slate-700 dark:bg-slate-700 dark:text-slate-300">{% ui_icon "document" "size-3.5" %} {% translate "О заказе" %} {{ context_order.number }}: {{ context_order.title }}</p>
+      {% endif %}
+      <p id="chat-error" class="field-errors mb-2" hidden></p>
+      <div class="flex items-end gap-2">
+        <label for="chat-text" class="sr-only">{% translate "Сообщение" %}</label>
+        <textarea id="chat-text" name="text" rows="2" maxlength="4000" required placeholder="{% translate 'Сообщение… Телефоны и email в тексте скрываются.' %}"
+                  class="min-h-12 flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-base focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:focus:border-brand-400"></textarea>
+        <button type="submit" class="btn btn-primary" aria-label="{% translate 'Отправить' %}">{% ui_icon "send" "size-5" %}</button>
+      </div>
+    </form>
+  </div>
+
+  {# --- Клиент рядом с диалогом --- #}
+  <aside class="space-y-4">
+    <section class="card">
+      <h2 class="text-xl">{% translate "Клиент" %}</h2>
+      <p class="mt-2 text-sm"><a href="{% url 'panel:user_detail' client.pk %}">{{ client.get_full_name|default:client.email }}</a></p>
+      <p class="text-sm">{% if client.phone %}<a href="tel:{{ client.phone }}">{% ui_icon "phone" "size-4" %} {{ client.phone }}</a> · {% endif %}<a href="mailto:{{ client.email }}">{{ client.email }}</a></p>
+      {% if client.profile %}<p class="mt-2">{% verification_status_badge client.profile.verification_status %}</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2 class="text-xl">{% translate "Последние заказы" %}</h2>
+      {% if recent_orders %}
+        <ul class="mt-2 space-y-2 text-sm">
+          {% for o in recent_orders %}
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <a href="{% url 'panel:order_detail' o.pk %}">{{ o.number }}</a>
+              <span class="flex items-center gap-2"><span class="tabular-nums">{{ o.client_total|money }}</span>{% order_status_badge o.status %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Заказов нет." %}</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_body %}
+<script src="{% static 'js/chat.js' %}" defer></script>
+{% endblock %}

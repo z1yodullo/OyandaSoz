@@ -1,0 +1,44 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Настройки" %}{% endblock %}
+
+{% block content %}
+{% include "panel/settings/_tabs.html" %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+  <section class="card" aria-labelledby="defaults-title">
+    <h2 id="defaults-title" class="text-xl">{% translate "По умолчанию" %}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Наценка применяется к категориям без своей наценки. % предоплаты подставляется в новые заказы (в заказе менеджер может поставить 0–100%)." %}</p>
+    <form method="post" action="{% url 'panel:settings_platform' %}" class="mt-3"
+          data-confirm="{% translate 'Сохранить? Наценка сразу меняет НАШИ цены в каталоге; уже оформленные заказы не меняются.' %}">
+      {% csrf_token %}
+      {% include "includes/form_errors.html" with form=form %}
+      {% for field in form %}{% include "includes/field.html" with field=field %}{% endfor %}
+      <button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="markups-title">
+    <h2 id="markups-title" class="text-xl">{% translate "Наценки категорий, %" %}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Пусто — используется наценка по умолчанию." %}</p>
+    <form method="post" action="{% url 'panel:settings_markups' %}" class="mt-3"
+          data-confirm="{% translate 'Сохранить наценки? Наши цены в каталоге пересчитаются сразу.' %}">
+      {% csrf_token %}
+      <ul class="divide-y divide-slate-200 dark:divide-slate-700">
+        {% for c in categories %}
+          <li class="flex items-center justify-between gap-3 py-2">
+            <label for="markup_{{ c.pk }}" class="text-sm">{{ c.name }}{% if not c.is_active %} <span class="text-slate-600 dark:text-slate-400">({% translate "скрыта" %})</span>{% endif %}</label>
+            <input id="markup_{{ c.pk }}" name="markup_{{ c.pk }}" type="number" step="0.01" min="0" max="500" inputmode="decimal"
+                   value="{{ c.markup_percent|default_if_none:''|stringformat:'s' }}" placeholder="{{ platform.default_markup_percent|default:'' }}"
+                   class="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-right text-sm dark:border-slate-600 dark:bg-slate-800">
+          </li>
+        {% empty %}
+          <li class="py-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Категорий нет." %}</li>
+        {% endfor %}
+      </ul>
+      {% if categories %}<button type="submit" class="btn btn-primary mt-3">{% translate "Сохранить наценки" %}</button>{% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

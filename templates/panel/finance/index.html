@@ -1,0 +1,164 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "Финансы" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1>{% translate "Финансы" %}</h1>
+    <p class="text-sm text-slate-600 dark:text-slate-400">{% blocktranslate with a=date_from|date:"d.m.Y" b=date_to|date:"d.m.Y" %}Период: {{ a }} — {{ b }}{% endblocktranslate %}</p>
+  </div>
+  <a href="{% url 'panel:finance_export' %}?date_from={{ date_from|date:'Y-m-d' }}&amp;date_to={{ date_to|date:'Y-m-d' }}{% if state.values.kind %}&amp;kind={{ state.values.kind }}{% endif %}{% if state.values.staff %}&amp;staff={{ state.values.staff }}{% endif %}" class="btn btn-secondary">{% translate "Выгрузить в Excel" %}</a>
+</div>
+{% include "panel/finance/_tabs.html" with finance_tab="summary" %}
+
+<form method="get" class="card mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+  <div>
+    <label for="f-from" class="field-label">{% translate "С" %}</label>
+    <input id="f-from" type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <div>
+    <label for="f-to" class="field-label">{% translate "По" %}</label>
+    <input id="f-to" type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <div>
+    <label for="f-kind" class="field-label">{% translate "Тип платежа" %}</label>
+    <select id="f-kind" name="kind" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>
+      {% for value, label in kinds %}<option value="{{ value }}" {% if state.values.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <input type="hidden" name="staff" value="{{ state.values.staff }}">
+  <input type="hidden" name="sort" value="{{ state.sort }}">
+  <div class="flex gap-2 lg:col-span-2">
+    <button type="submit" class="btn btn-primary">{% translate "Показать" %}</button>
+    <a href="?reset=1" class="btn btn-secondary">{% translate "Сбросить" %}</a>
+  </div>
+</form>
+
+{# --- Итоги кассы --- #}
+<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Получено от клиентов" %}</p><p class="mt-1 text-xl font-bold tabular-nums">{{ totals.received|money }}</p></div>
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Возвращено клиентам" %}</p><p class="mt-1 text-xl font-bold tabular-nums">{{ totals.refunded|money }}</p></div>
+  <div class="card"><p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Отдано дилерам" %}</p><p class="mt-1 text-xl font-bold tabular-nums">{{ totals.to_dealers|money }}</p></div>
+  <div class="card">
+    <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Должно быть на руках" %}
+      {% translate "Получено − возвращено − отдано дилерам за период" as tip %}{% include "panel/includes/hint.html" with text=tip %}</p>
+    <p class="mt-1 text-xl font-bold tabular-nums">{{ totals.on_hand|money }}</p>
+  </div>
+</div>
+
+{# --- Сверка по сотрудникам --- #}
+<section class="card mt-4 overflow-x-auto" aria-labelledby="recon-title">
+  <h2 id="recon-title" class="text-xl">{% translate "Сверка: кто сколько принял" %}</h2>
+  {% if cashiers %}
+  <table class="mt-3 w-full min-w-[40rem] text-left text-sm">
+    <thead class="text-slate-600 dark:text-slate-400">
+      <tr>
+        <th scope="col" class="py-2 font-medium">{% translate "Сотрудник" %}</th>
+        <th scope="col" class="py-2 text-right font-medium">{% translate "Получил" %}</th>
+        <th scope="col" class="py-2 text-right font-medium">{% translate "Вернул" %}</th>
+        <th scope="col" class="py-2 text-right font-medium">{% translate "Отдал дилерам" %}</th>
+        <th scope="col" class="py-2 text-right font-medium">{% translate "На руках" %}</th>
+        <th scope="col" class="py-2 text-right font-medium">{% translate "Платежей" %}</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+      {% for r in cashiers %}
+        <tr>
+          <td class="py-2">{{ r.name }}<span class="block text-xs text-slate-600 dark:text-slate-400">{{ r.email }}</span></td>
+          <td class="py-2 text-right tabular-nums">{{ r.received|money }}</td>
+          <td class="py-2 text-right tabular-nums">{{ r.refunded|money }}</td>
+          <td class="py-2 text-right tabular-nums">{{ r.to_dealers|money }}</td>
+          <td class="py-2 text-right font-semibold tabular-nums">{{ r.on_hand|money }}</td>
+          <td class="py-2 text-right tabular-nums">{{ r.count }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "За период платежей не было." %}</p>
+  {% endif %}
+</section>
+
+{% if show_revenue %}
+{# --- Доход: только суперадмин --- #}
+<section class="card mt-4" aria-labelledby="revenue-title">
+  <h2 id="revenue-title" class="text-xl">{% translate "Доход за период" %}
+    {% translate "По заказам, созданным в периоде, без отменённых" as tip %}{% include "panel/includes/hint.html" with text=tip %}</h2>
+  <dl class="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Заказов" %}</dt><dd class="text-lg font-bold">{{ summary.orders_count }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Оборот" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.turnover|money }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Дилерам" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.dealer_total|money }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Наша наценка" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.margin|money }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Доставка" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.delivery_total|money }}</dd></div>
+  </dl>
+</section>
+{% endif %}
+
+{# --- Долги на сегодня --- #}
+<section class="card mt-4" aria-labelledby="debts-title">
+  <h2 id="debts-title" class="text-xl">{% translate "Долги на сегодня" %}</h2>
+  {% if all_cash %}
+  <dl class="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Клиенты должны нам" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.client_debt|money }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Мы должны дилерам" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.dealer_debt|money }}</dd></div>
+    <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Вернуть клиентам (отмены)" %}</dt><dd class="text-lg font-bold tabular-nums">{{ summary.refund_debt|money }}</dd></div>
+  </dl>
+  {% else %}
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "По вашим заказам. Подробно — вкладки «Дебиторка» и «Кредиторка»." %}</p>
+  {% endif %}
+  {% if debtors %}
+    <ul class="mt-3 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+      {% for o in debtors %}
+        <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+          <a href="{% url 'panel:order_detail' o.pk %}">{{ o.number }} · {{ o.supplier.user.get_full_name|default:o.supplier.user.email }}</a>
+          <span class="flex flex-wrap items-center gap-2">{% order_status_badge o.status %}
+            {% if o.refund_due %}<span class="tabular-nums">{% translate "вернуть" %} {{ o.refund_due|money }}</span>{% else %}
+            {% if o.client_due %}<span class="tabular-nums">{% translate "клиент" %} {{ o.client_due|money }}</span>{% endif %}
+            {% if o.dealer_due %}<span class="tabular-nums text-slate-600 dark:text-slate-400">{% translate "дилеру" %} {{ o.dealer_due|money }}</span>{% endif %}{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+
+{# --- Платежи --- #}
+<section class="mt-6" aria-labelledby="payments-title">
+  <h2 id="payments-title" class="text-xl">{% translate "Платежи за период" %}</h2>
+  {% if page.object_list %}
+  <div class="card mt-3 overflow-x-auto p-0">
+    <table class="w-full min-w-[44rem] text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+        <tr>
+          {% translate "Дата" as l %}{% include "panel/includes/sort_th.html" with key="date" label=l %}
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Заказ" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Тип" %}</th>
+          {% translate "Сумма" as l %}{% include "panel/includes/sort_th.html" with key="amount" label=l align="right" %}
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Кто записал" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Примечание" %}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+        {% for p in page %}
+          <tr>
+            <td class="whitespace-nowrap px-3 py-2">{{ p.paid_at|date:"d.m.Y" }}</td>
+            <td class="px-3 py-2"><a href="{% url 'panel:order_detail' p.order_id %}">{{ p.order.number }}</a></td>
+            <td class="px-3 py-2">{{ p.get_kind_display }}</td>
+            <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ p.amount|money }}</td>
+            <td class="px-3 py-2">{% if p.created_by %}<a href="?staff={{ p.created_by_id }}&amp;date_from={{ date_from|date:'Y-m-d' }}&amp;date_to={{ date_to|date:'Y-m-d' }}">{{ p.created_by.get_full_name|default:p.created_by.email }}</a>{% else %}—{% endif %}</td>
+            <td class="px-3 py-2 text-slate-600 dark:text-slate-400">{{ p.note }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/includes/pager.html" with page=page state=state %}
+  {% else %}
+    {% translate "Платежей нет" as t %}{% translate "За выбранный период платежей не найдено. Измените даты или сбросьте фильтры." as h %}
+    {% include "panel/includes/empty.html" with title=t text=h %}
+  {% endif %}
+</section>
+{% endblock %}

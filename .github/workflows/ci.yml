@@ -1,0 +1,56 @@
+# Автоматическая проверка при каждом push и pull request (GitHub Actions).
+# Python: тесты pytest на настоящих PostgreSQL 16 и Redis 7, проверка, что миграции не забыты.
+# JS: тесты скриптов (node:test + jsdom) и сборка CSS.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: oyandasoz
+          POSTGRES_USER: oyandasoz
+          POSTGRES_PASSWORD: oyandasoz
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U oyandasoz" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      SECRET_KEY: ci-only-not-secret-key-for-tests-0123456789
+      DATABASE_URL: postgres://oyandasoz:oyandasoz@localhost:5432/oyandasoz
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - run: pip install -r requirements/dev.txt
+      - name: Миграции не забыты
+        run: python manage.py makemigrations --check --dry-run
+      - name: Тесты
+        run: pytest -q
+
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Тесты JS (confirm, panel, theme)
+        run: npm run test:js
+      - name: Сборка CSS
+        run: npm run build

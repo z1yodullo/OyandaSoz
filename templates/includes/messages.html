@@ -1,0 +1,11 @@
+{% if messages %}
+  <div class="mb-4">
+    {% for message in messages %}
+      {# Тип различается не только цветом: иконка + текст #}
+      <div class="alert flex gap-2 {% if message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}" role="status">
+        {% if message.tags == 'success' %}{% ui_icon "check-circle" "size-5" %}{% elif message.tags == 'warning' %}{% ui_icon "warning" "size-5" %}{% elif message.tags == 'error' %}{% ui_icon "x-circle" "size-5" %}{% else %}{% ui_icon "info" "size-5" %}{% endif %}
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

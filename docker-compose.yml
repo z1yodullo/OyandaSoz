@@ -1,0 +1,124 @@
+# Весь проект одной командой:  docker compose up --build
+# Сайт: http://localhost:8000   Письма (Mailpit): http://localhost:8025
+#
+# Значения берутся из .env (если он есть), иначе — безопасные значения для разработки.
+
+x-app-env: &app-env
+  DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.dev}
+  SECRET_KEY: ${SECRET_KEY:-dev-insecure-secret-key-change-me}
+  DEBUG: ${DEBUG:-True}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
+  DATABASE_URL: postgres://${POSTGRES_USER:-oyandasoz}:${POSTGRES_PASSWORD:-oyandasoz}@db:5432/${POSTGRES_DB:-oyandasoz}
+  REDIS_URL: redis://redis:6379/0
+  EMAIL_URL: ${DOCKER_EMAIL_URL:-smtp://mailpit:1025}
+  # копия каждого письма — в Mailpit (пусто в .env — без копии)
+  EMAIL_MIRROR_URL: ${EMAIL_MIRROR_URL-smtp://mailpit:1025}
+  DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-OYANDASOZ <noreply@oyandasoz.tj>}
+  SITE_URL: ${SITE_URL:-http://localhost:8000}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  MEDIA_ROOT: /app/media
+  PRIVATE_MEDIA_ROOT: /app/private_media
+  SERVE_MEDIA: ${SERVE_MEDIA:-True}
+  IMAGE_PROVIDER: ${IMAGE_PROVIDER:-openverse}
+  IMAGE_API_KEY: ${IMAGE_API_KEY:-}
+  IMAGE_MODEL: ${IMAGE_MODEL:-gpt-image-1}
+  IMAGE_SIZE: ${IMAGE_SIZE:-1024x1024}
+  IMAGE_QUALITY: ${IMAGE_QUALITY:-medium}
+  IMAGE_MONTHLY_LIMIT: ${IMAGE_MONTHLY_LIMIT:-200}
+  # безопасность и админка (см. .env.example)
+  ADMIN_URL: ${ADMIN_URL:-admin/}
+  ADMIN_SUPERUSER_ONLY: ${ADMIN_SUPERUSER_ONLY:-True}
+  STAFF_MFA_REQUIRED: ${STAFF_MFA_REQUIRED:-True}
+  STAFF_IDLE_TIMEOUT: ${STAFF_IDLE_TIMEOUT:-1800}
+  PANEL_ALLOWED_IPS: ${PANEL_ALLOWED_IPS:-}
+  TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-0}
+  ERROR_ALERT_EMAILS: ${ERROR_ALERT_EMAILS:-}
+  DOCUMENTS_ENCRYPTION_KEY: ${DOCUMENTS_ENCRYPTION_KEY:-}
+
+x-app: &app
+  build: .
+  image: oyandasoz-app
+  restart: unless-stopped
+  volumes:
+    - media:/app/media
+    - private_media:/app/private_media
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-oyandasoz}
+      POSTGRES_USER: ${POSTGRES_USER:-oyandasoz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oyandasoz}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    <<: *app
+    environment:
+      <<: *app-env
+      RUN_MIGRATIONS: "1"
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8000", "config.asgi:application"]
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  celery_worker:
+    <<: *app
+    environment: *app-env
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  celery_beat:
+    <<: *app
+    environment: *app-env
+    # Расписание хранится в БД (django-celery-beat) и редактируется в админке
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--scheduler", "django_celery_beat.schedulers:DatabaseScheduler"]
+    # beat стартует после web, когда миграции уже применены
+    depends_on:
+      web:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  private_media:

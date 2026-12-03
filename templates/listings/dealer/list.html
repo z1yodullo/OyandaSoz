@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Мои товары" %}{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="page-title mb-0">{% translate "Мои товары" %}</h1>
+  <a href="{% url 'ratings:dealer_level' %}" class="btn btn-secondary min-h-9 py-1.5 text-sm sm:hidden">{% translate "Мой уровень" %}</a>
+  <div class="flex gap-2">
+    <a href="{% url 'catalog:suggestions' %}" class="btn btn-secondary">{% translate "Нет в справочнике?" %}</a>
+    <a href="{% url 'listings:dealer_create' %}" class="btn btn-primary">+ {% translate "Добавить" %}</a>
+  </div>
+</div>
+
+{% if not dealer.is_verified %}
+  <div class="alert alert-warning">
+    {% translate "Ваши товары появятся в каталоге после проверки документов." %}
+    <a href="{% url 'accounts:verification' %}">{% translate "Перейти к верификации" %}</a>
+  </div>
+{% endif %}
+
+<div class="alert alert-info">
+  {% blocktranslate %}Подтверждайте цены хотя бы раз в 5 дней. На 5-й день без подтверждения покупатели видят пометку «Цена может быть неактуальной», на 7-й товар скрывается из каталога.{% endblocktranslate %}
+</div>
+
+{% if listings %}
+  <form method="post" action="{% url 'listings:dealer_confirm_all' %}" class="mb-3">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary btn-block sm:w-auto">{% ui_icon "check" "size-4" %} {% translate "Всё актуально — подтвердить все цены" %}</button>
+  </form>
+  <div class="space-y-2">
+    {% for listing in listings %}{% include "listings/dealer/_row.html" %}{% endfor %}
+  </div>
+{% else %}
+  <div class="card text-center">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}
+    <p class="text-slate-600 dark:text-slate-400">{% translate "У вас пока нет товаров." %}</p>
+    <a href="{% url 'listings:dealer_create' %}" class="btn btn-primary mt-3">{% translate "Добавить первый товар" %}</a>
+  </div>
+{% endif %}
+{% endblock %}

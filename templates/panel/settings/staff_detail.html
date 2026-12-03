@@ -1,0 +1,73 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{{ member.get_full_name|default:member.email }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:staff' %}" class="text-sm">← {% translate "Сотрудники" %}</a>
+<div class="mt-2 flex flex-wrap items-center gap-2">
+  <h1>{{ member.get_full_name|default:member.email }}</h1>
+  {% badge role_label "brand" %}
+  {% if member.is_active %}{% badge _("активен") "green" %}{% else %}{% badge _("заблокирован") "red" %}{% endif %}
+  {% if mfa %}{% badge _("2FA включена") "green" %}{% else %}{% badge _("2FA не подключена") "amber" %}{% endif %}
+</div>
+{% if service_rating %}<p class="mt-1 text-sm">{% translate "Оценка обслуживания от снабженцев" %}: ★ {{ service_rating.avg|floatformat:1 }} · {{ service_rating.n }}</p>{% endif %}
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ member.email }}{% if member.phone %} · {{ member.phone }}{% endif %} · {% translate "последний вход" %}: {{ member.last_login|date:"d.m.Y H:i"|default:"—" }}</p>
+{% if not member.is_active and member.blocked_reason %}<div class="alert alert-error mt-3">{% translate "Причина блокировки" %}: {{ member.blocked_reason }}</div>{% endif %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-3">
+  <div class="space-y-4">
+    {% if is_self %}
+      <section class="card text-sm text-slate-600 dark:text-slate-400">{% translate "Это вы. Свою роль, 2FA и доступ меняет другой суперадмин." %}</section>
+    {% else %}
+      <section class="card">
+        <h2 class="text-xl">{% translate "Роль" %}</h2>
+        <form method="post" action="{% url 'panel:staff_role' member.pk %}" class="mt-3"
+              data-confirm="{% translate 'Изменить роль? Права сотрудника изменятся сразу.' %}">
+          {% csrf_token %}
+          <div class="field mb-3"><label for="role" class="sr-only">{% translate "Роль" %}</label>
+            <select id="role" name="role">{% for value, label in role_form.fields.role.choices %}<option value="{{ value }}" {% if value == role %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <button type="submit" class="btn btn-primary">{% translate "Сохранить роль" %}</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2 class="text-xl">{% translate "Двухфакторная защита" %}</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Если сотрудник потерял телефон и резервные коды — сбросьте 2FA, при входе он подключит её заново. Личность проверьте лично." %}</p>
+        <form method="post" action="{% url 'panel:staff_reset_mfa' member.pk %}" class="mt-3"
+              data-confirm="{% translate 'Сбросить 2FA сотрудника? Действие записывается в журнал.' %}" data-confirm-danger>
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary text-red-700 dark:text-red-300" {% if not mfa %}disabled{% endif %}>{% translate "Сбросить 2FA" %}</button>
+        </form>
+      </section>
+      <section class="card">
+        <h2 class="text-xl">{% translate "Доступ" %}</h2>
+        <form method="post" action="{% url 'panel:staff_block' member.pk %}" class="mt-3"
+              {% if member.is_active %}data-confirm="{% translate 'Заблокировать сотрудника? Он сразу потеряет доступ к панели.' %}" data-confirm-reason="reason" data-confirm-button="{% translate 'Заблокировать' %}" data-confirm-danger{% else %}data-confirm="{% translate 'Вернуть сотруднику доступ?' %}"{% endif %}>
+          {% csrf_token %}
+          {% if member.is_active %}
+            <button type="submit" class="btn btn-danger">{% translate "Заблокировать" %}</button>
+          {% else %}
+            <button type="submit" class="btn btn-primary">{% translate "Разблокировать" %}</button>
+          {% endif %}
+        </form>
+      </section>
+    {% endif %}
+  </div>
+
+  <section class="card lg:col-span-2">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-xl">{% translate "Последние действия" %}</h2>
+      <a href="{% url 'panel:audit' %}?user={{ member.pk }}" class="text-sm">{% translate "Весь журнал" %} →</a>
+    </div>
+    {% if history %}
+      <ul class="mt-3 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+        {% for h in history %}
+          <li class="flex flex-wrap justify-between gap-2 py-2"><span>{{ h.get_action_display }}{% if h.object_repr %} · {{ h.object_repr }}{% endif %}</span><span class="text-xs text-slate-600 dark:text-slate-400">{{ h.created_at|date:"d.m.Y H:i" }} · {{ h.ip|default:"—" }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Действий пока нет." %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

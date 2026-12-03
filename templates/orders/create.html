@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Заказать через нас" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% if demand %}{% url 'procurement:detail' demand.pk %}{% else %}{% url 'listings:detail' listing.pk %}{% endif %}" class="text-sm">← {% translate "Назад" %}</a>
+  <h1 class="page-title mt-2">{% translate "Заказать через нас" %}</h1>
+
+  <div class="card mb-4 flex gap-3 p-3">
+    <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-700">
+      {% include "includes/listing_image.html" with img=listing.display_image alt=listing.title %}
+    </div>
+    <div>
+      <p class="font-semibold">{{ listing.title }}</p>
+      <p class="text-sm"><strong class="text-brand-700 dark:text-brand-400 tabular-nums font-semibold">{{ listing.client_price|money }}</strong> / {{ listing.product.unit.short_name }}</p>
+      {% if demand %}<p class="text-xs text-slate-600 dark:text-slate-400">{% translate "По заявке" %} #{{ demand.pk }}</p>{% endif %}
+    </div>
+  </div>
+
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.quantity %}
+    {% include "includes/field.html" with field=form.delivery_address %}
+    {% include "includes/field.html" with field=form.desired_date %}
+    {% include "includes/field.html" with field=form.comment %}
+
+    <div class="mb-4 rounded-xl bg-slate-50 dark:bg-slate-900 p-3 text-sm text-slate-700 dark:text-slate-300">
+      <p>{% translate "Как это работает" %}:</p>
+      <ol class="mt-1 list-decimal space-y-0.5 pl-5">
+        <li>{% translate "Менеджер согласует заказ с дилером и назовёт стоимость доставки." %}</li>
+        <li>{% blocktranslate with p=prepayment_percent|qty %}Вы вносите предоплату наличными — {{ p }}% суммы.{% endblocktranslate %}</li>
+        <li>{% translate "Мы доставляем, вы оплачиваете остаток после доставки." %}</li>
+      </ol>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block sm:w-auto">{% translate "Оформить заказ" %}</button>
+  </form>
+</div>
+{% endblock %}

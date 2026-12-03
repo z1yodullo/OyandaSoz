@@ -1,0 +1,40 @@
+{% load i18n %}{% comment %}
+  Ступенчатый график цен (apps/panel/charts.line_chart). Параметры: chart, chart_id, caption.
+  Подписи и легенда — текстом; те же числа — в таблице «Показать таблицей».
+{% endcomment %}
+<figure>
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
+    <span id="{{ chart_id }}-title" class="font-semibold">{{ chart.title }}</span>
+    {% if caption %}<span class="text-xs text-slate-600 dark:text-slate-400">{{ caption }}</span>{% endif %}
+  </figcaption>
+  {% if chart.empty %}
+    <p class="py-6 text-center text-sm text-slate-600 dark:text-slate-400">{% translate "Данных за период нет." %}</p>
+  {% else %}
+    {% if chart.series|length > 1 %}
+      <ul class="mt-2 flex flex-wrap gap-3 text-xs text-slate-700 dark:text-slate-300">
+        {% for s in chart.series %}<li class="flex items-center gap-1"><svg viewBox="0 0 16 4" class="h-1 w-4" aria-hidden="true"><line x1="0" x2="16" y1="2" y2="2" stroke-width="3" class="{{ s.css }}" {% if s.dashed %}stroke-dasharray="4 2"{% endif %}/></svg>{{ s.name }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" class="mt-2 h-auto w-full" role="img" aria-labelledby="{{ chart_id }}-title">
+      {% for y, label in chart.y_ticks %}
+        <line x1="64" x2="{{ chart.width }}" y1="{{ y|stringformat:'.1f' }}" y2="{{ y|stringformat:'.1f' }}" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>
+        <text x="58" y="{{ y|stringformat:'.1f' }}" dy="4" text-anchor="end" class="fill-slate-600 text-[11px] dark:fill-slate-400">{{ label }}</text>
+      {% endfor %}
+      {% for s in chart.series %}
+        <path d="{{ s.path }}" fill="none" stroke-width="2" stroke-linejoin="round" class="{{ s.css }}" {% if s.dashed %}stroke-dasharray="6 4"{% endif %}/>
+      {% endfor %}
+      {% for x, label in chart.x_ticks %}
+        <text x="{{ x|stringformat:'.1f' }}" y="{{ chart.height|add:'-6' }}" text-anchor="middle" class="fill-slate-600 text-[11px] dark:fill-slate-400">{{ label }}</text>
+      {% endfor %}
+    </svg>
+    <details class="mt-1 text-sm">
+      <summary class="cursor-pointer text-brand-700 dark:text-brand-400">{% translate "Показать таблицей" %}</summary>
+      <div class="mt-2 max-h-64 overflow-y-auto">
+        <table class="w-full text-left">
+          <thead class="text-slate-600 dark:text-slate-400"><tr><th class="py-1 font-medium">{% translate "День" %}</th>{% for name in chart.names %}<th class="py-1 text-right font-medium">{{ name }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for day, cells in chart.rows reversed %}<tr class="border-t border-slate-200 dark:border-slate-700"><td class="py-1">{{ day }}</td>{% for c in cells %}<td class="py-1 text-right tabular-nums">{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+  {% endif %}
+</figure>

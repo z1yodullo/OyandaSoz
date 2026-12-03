@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Заказы" %}{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="page-title mb-0">{% translate "Заказы на мои товары" %}</h1><a href="{% url 'claims:dealer_list' %}" class="btn btn-tertiary">{% translate "Претензии" %}</a></div>
+{% if page.object_list %}
+  <div class="space-y-2">
+    {% for order in page %}
+      <a href="{% url 'orders:dealer_detail' order.pk %}" class="card block p-3 text-slate-900 dark:text-slate-100 hover:no-underline hover:shadow-md sm:p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold">{{ order.title }}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400">{{ order.quantity|qty }} {{ order.unit_name }} · {% translate "вам" %} {{ order.dealer_total|money }}</p>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ order.number }} · {{ order.created_at|date:"d.m.Y" }}{% if order.dealer_due %} · {% translate "к выплате" %} {{ order.dealer_due|money }}{% endif %}</p>
+          </div>
+          {% include "orders/_status_badge.html" %}
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="card text-center text-slate-600 dark:text-slate-400">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}{% translate "Заказов пока нет." %}</div>
+{% endif %}
+{% endblock %}

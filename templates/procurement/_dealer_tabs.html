@@ -1,0 +1,6 @@
+{% load i18n %}{# Вкладки раздела «Заявки» у дилера. Параметр: active = mine | all | offers #}
+<nav class="mb-3 flex flex-wrap gap-2 text-sm" aria-label="{% translate 'Заявки' %}">
+  <a href="?" class="btn {% if active == 'mine' %}btn-primary{% else %}btn-secondary{% endif %} min-h-9 py-1.5" {% if active == 'mine' %}aria-current="page"{% endif %}>{% translate "По моим товарам" %}</a>
+  <a href="?all=1" class="btn {% if active == 'all' %}btn-primary{% else %}btn-secondary{% endif %} min-h-9 py-1.5" {% if active == 'all' %}aria-current="page"{% endif %}>{% translate "Все открытые" %}</a>
+  <a href="?tab=offers" class="btn {% if active == 'offers' %}btn-primary{% else %}btn-secondary{% endif %} min-h-9 py-1.5" {% if active == 'offers' %}aria-current="page"{% endif %}>{% translate "Мои отклики" %}</a>
+</nav>

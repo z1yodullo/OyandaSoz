@@ -1,0 +1,8 @@
+{% load i18n ui %}{# Простая пагинация «Назад / Дальше» с сохранением GET-параметров #}
+{% if page.has_other_pages %}
+  <nav class="mt-4 flex items-center justify-between gap-2">
+    {% if page.has_previous %}<a class="btn btn-secondary" href="?{% query_replace page=page.previous_page_number %}">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+    <span class="text-sm text-slate-600 dark:text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn btn-secondary" href="?{% query_replace page=page.next_page_number %}">{% translate "Дальше" %} →</a>{% else %}<span></span>{% endif %}
+  </nav>
+{% endif %}

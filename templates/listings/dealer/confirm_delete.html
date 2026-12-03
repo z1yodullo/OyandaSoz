@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Удалить товар" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md card">
+  <h1 class="page-title">{% translate "Удалить товар?" %}</h1>
+  <p class="text-slate-600 dark:text-slate-400">{{ listing.title }}</p>
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Чтобы скрыть товар на время, лучше снимите галочку «опубликован»." %}</p>
+  <form method="post" class="mt-4 flex flex-col gap-2 sm:flex-row">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">{% translate "Удалить" %}</button>
+    <a href="{% url 'listings:dealer_edit' listing.pk %}" class="btn btn-secondary">{% translate "Отмена" %}</a>
+  </form>
+</div>
+{% endblock %}

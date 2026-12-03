@@ -1,0 +1,77 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Пользователи" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Пользователи" %}</h1>
+<p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Снабженцы и дилеры. Сотрудники — в разделе «Настройки»." %}</p>
+
+<form method="get" class="card mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+  <div class="lg:col-span-2">
+    <label for="u-q" class="field-label">{% translate "Поиск" %}</label>
+    <input id="u-q" type="search" name="q" value="{{ state.values.q }}" placeholder="{% translate 'Имя, email, телефон, фирма, ИНН' %}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <div>
+    <label for="u-role" class="field-label">{% translate "Роль" %}</label>
+    <select id="u-role" name="role" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>
+      {% for value, label in roles %}<option value="{{ value }}" {% if state.values.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="u-state" class="field-label">{% translate "Доступ" %}</label>
+    <select id="u-state" name="state" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>
+      <option value="active" {% if state.values.state == "active" %}selected{% endif %}>{% translate "Активные" %}</option>
+      <option value="blocked" {% if state.values.state == "blocked" %}selected{% endif %}>{% translate "Заблокированные" %}</option>
+    </select>
+  </div>
+  <div>
+    <label for="u-ver" class="field-label">{% translate "Верификация" %}</label>
+    <select id="u-ver" name="verification" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Любая" %}</option>
+      {% for value, label in verifications %}<option value="{{ value }}" {% if state.values.verification == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <input type="hidden" name="sort" value="{{ state.sort }}">
+  <div class="flex gap-2 sm:col-span-2 lg:col-span-5">
+    <button type="submit" class="btn btn-primary">{% translate "Показать" %}</button>
+    <a href="?reset=1" class="btn btn-secondary">{% translate "Сбросить" %}</a>
+  </div>
+</form>
+
+{% if page.object_list %}
+  <div class="card mt-4 overflow-x-auto p-0">
+    <table class="w-full min-w-[40rem] text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+        <tr>
+          {% translate "Имя" as l %}{% include "panel/includes/sort_th.html" with key="name" label=l %}
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Роль" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Верификация" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Доступ" %}</th>
+          {% translate "Регистрация" as l %}{% include "panel/includes/sort_th.html" with key="joined" label=l %}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+        {% for u in page %}
+          <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+            <td class="px-3 py-2">
+              <a href="{% url 'panel:user_detail' u.pk %}" class="font-medium">{{ u.get_full_name|default:u.email }}</a>
+              <span class="block text-xs text-slate-600 dark:text-slate-400">{{ u.email }}{% if u.phone %} · {{ u.phone }}{% endif %}{% if u.profile.company_name %} · {{ u.profile.company_name }}{% endif %}</span>
+            </td>
+            <td class="px-3 py-2">{{ u.get_role_display|default:"—" }}</td>
+            <td class="px-3 py-2">{% if u.profile %}{% verification_status_badge u.profile.verification_status %}{% else %}—{% endif %}</td>
+            <td class="px-3 py-2">{% if u.is_active %}{% badge _("активен") "green" %}{% else %}{% badge _("заблокирован") "red" %}{% endif %}</td>
+            <td class="whitespace-nowrap px-3 py-2">{{ u.date_joined|date:"d.m.Y" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/includes/pager.html" with page=page state=state %}
+{% else %}
+  {% translate "Никого не найдено" as t %}{% translate "Измените поиск или фильтры." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

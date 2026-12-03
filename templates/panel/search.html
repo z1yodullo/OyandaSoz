@@ -1,0 +1,34 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Поиск" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Поиск" %}</h1>
+{% if results.query %}
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% blocktranslate with q=results.query n=results.total %}По запросу «{{ q }}» найдено: {{ n }}{% endblocktranslate %}</p>
+{% endif %}
+
+{% for title, hits in results.groups %}
+  <section class="mt-5">
+    <h2 class="text-xl">{{ title }}</h2>
+    <ul class="card mt-2 divide-y divide-slate-200 p-0 dark:divide-slate-700">
+      {% for hit in hits %}
+        <li>
+          <a href="{{ hit.url }}" class="block px-4 py-3 no-underline hover:bg-slate-50 hover:no-underline dark:hover:bg-slate-900">
+            <span class="block font-medium text-slate-900 dark:text-slate-100">{{ hit.title }}</span>
+            <span class="block text-sm text-slate-600 dark:text-slate-400">{{ hit.subtitle }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% empty %}
+  {% if results.query %}
+    {% translate "Ничего не найдено" as t %}{% translate "Проверьте номер заказа или попробуйте часть имени, телефона (от 4 цифр) или ИНН." as h %}
+  {% else %}
+    {% translate "Что ищем?" as t %}{% translate "Введите в строке поиска номер заказа (например, 123), имя, email, телефон или ИНН." as h %}
+  {% endif %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endfor %}
+{% endblock %}

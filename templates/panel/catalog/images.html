@@ -1,0 +1,61 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Картинки-примеры" %}{% endblock %}
+
+{% block content %}
+{% include "panel/catalog/_tabs.html" %}
+
+<section class="card mt-4 text-sm">
+  {% if configured %}
+    <p>{% translate "Провайдер" %}: <strong>{{ provider }}</strong>{% if not paid %} ({% translate "бесплатно, фото со свободной лицензией" %}){% endif %}.
+      {% translate "В этом месяце" %}: {% translate "успешно" %} <strong>{{ month_ok }}</strong>, {% translate "ошибок" %} {{ month_failed }}{% if paid %}, {% translate "платных" %} <strong>{{ month_total }}</strong>{% if limit %} {% translate "из" %} {{ limit }}{% endif %}{% endif %}.</p>
+  {% else %}
+    <p>{% translate "Провайдер не настроен — вместо картинок сохраняются SVG-заглушки." %}</p>
+  {% endif %}
+  <p class="mt-1">{% translate "Позиций без картинки" %}: <strong>{{ missing }}</strong>. {% translate "Фото дилера всегда показывается вместо картинки-примера." %}</p>
+  {% if can_edit and can_images and missing %}
+    <form method="post" action="{% url 'panel:catalog_images_missing' %}" class="mt-3"
+          data-confirm="{% blocktranslate with n=bulk_limit %}Поставить в очередь до {{ n }} позиций без картинки?{% endblocktranslate %}{% if paid %} {% translate 'Платный провайдер — расходуется месячный лимит.' %}{% endif %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">{% blocktranslate with n=bulk_limit %}Сгенерировать недостающие (до {{ n }}){% endblocktranslate %}</button>
+    </form>
+  {% endif %}
+</section>
+
+<form method="get" class="mt-3 flex gap-2">
+  <label for="i-q" class="sr-only">{% translate "Поиск" %}</label>
+  <input id="i-q" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Товар или марка' %}" class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  <button type="submit" class="btn btn-primary">{% translate "Найти" %}</button>
+</form>
+
+{% if page.object_list %}
+  <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    {% for img in page %}
+      <li class="card p-2">
+        <img src="{{ img.image.url }}" alt="{{ img.product.name }}{% if img.grade %} {{ img.grade.name }}{% endif %}" loading="lazy" class="aspect-square w-full rounded-lg bg-slate-100 object-cover dark:bg-slate-900">
+        <p class="mt-2 text-sm font-medium">{{ img.product.name }}{% if img.grade %} {{ img.grade.name }}{% endif %}</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400">{{ img.get_source_display }}{% if img.provider %} · {{ img.provider }}{% endif %} · {{ img.created_at|date:"d.m.Y" }}</p>
+        {% if img.credit %}<p class="text-xs text-slate-600 dark:text-slate-400">{{ img.credit }}</p>{% endif %}
+        {% if can_edit and can_images %}
+          <form method="post" action="{% url 'panel:catalog_image_regenerate' img.pk %}" class="mt-2"
+                data-confirm="{% translate 'Перегенерировать картинку? Текущая заменится новой.' %}">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-brand-700 dark:text-brand-400">↻ {% translate "Перегенерировать" %}</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="mt-4 flex items-center justify-between text-sm">
+      {% if page.has_previous %}<a class="btn btn-secondary" href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+      <span class="text-slate-600 dark:text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-secondary" href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{% translate "Дальше" %} →</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  {% translate "Картинок нет" as t %}{% translate "Запустите генерацию недостающих картинок." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

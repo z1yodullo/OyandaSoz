@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Мои претензии" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Мои претензии" %}</h1>
+{% if page.object_list %}
+  <ul class="mt-4 space-y-2">
+    {% for claim in page %}
+      <li><a href="{% url 'claims:detail' claim.pk %}" class="card card-hover flex items-start justify-between gap-2 text-slate-900 no-underline hover:no-underline dark:text-slate-100">
+        <span><span class="font-semibold">{{ claim.number }} · {{ claim.get_kind_display }}</span>
+          <span class="block text-sm text-slate-600 dark:text-slate-400">{% translate "Заказ" %} {{ claim.order.number }} · {{ claim.order.title }} · {{ claim.created_at|date:"d.m.Y" }}</span></span>
+        {% include "claims/_status.html" %}</a></li>
+    {% endfor %}
+  </ul>
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="card mt-4 text-center text-slate-600 dark:text-slate-400">{% translate "Претензий нет. Открыть претензию можно в карточке доставленного заказа в течение 14 дней." %}</div>
+{% endif %}
+{% endblock %}

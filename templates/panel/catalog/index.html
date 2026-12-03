@@ -1,0 +1,47 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Справочник" %}{% endblock %}
+
+{% block content %}
+{% include "panel/catalog/_tabs.html" %}
+
+<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+  <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Категория → товар (одна единица измерения) → марка/сорт." %}
+    {% if new_suggestions %}<a href="{% url 'panel:catalog_suggestions' %}">{% blocktranslate count n=new_suggestions %}{{ n }} новое предложение дилера{% plural %}{{ n }} новых предложений дилеров{% endblocktranslate %}</a>{% endif %}</p>
+  <div class="flex gap-2">
+    <a href="{% url 'panel:catalog_products' %}" class="btn btn-secondary">{% translate "Все товары" %}</a>
+    {% if can_edit %}<a href="{% url 'panel:catalog_category_new' %}" class="btn btn-primary">+ {% translate "Категория" %}</a>{% endif %}
+  </div>
+</div>
+
+{% if categories %}
+  <div class="card mt-3 overflow-x-auto p-0">
+    <table class="w-full min-w-[36rem] text-left text-sm">
+      <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+        <tr>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Категория" %}</th>
+          <th scope="col" class="px-3 py-2 text-right font-medium">{% translate "Товаров" %}</th>
+          <th scope="col" class="px-3 py-2 text-right font-medium">{% translate "Карточек дилеров" %}</th>
+          <th scope="col" class="px-3 py-2 font-medium">{% translate "Статус" %}</th>
+          <th scope="col" class="px-3 py-2"><span class="sr-only">{% translate "Действия" %}</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+        {% for c in categories %}
+          <tr>
+            <td class="px-3 py-2"><a href="{% url 'panel:catalog_products' %}?category={{ c.pk }}" class="font-medium">{{ c.name }}</a></td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ c.products_count }}</td>
+            <td class="px-3 py-2 text-right tabular-nums">{{ c.listings_count }}</td>
+            <td class="px-3 py-2">{% if c.is_active %}{% badge _("активна") "green" %}{% else %}{% badge _("скрыта") "slate" %}{% endif %}</td>
+            <td class="px-3 py-2 text-right">{% if can_edit %}<a href="{% url 'panel:catalog_category' c.pk %}">{% translate "Изменить" %}</a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% translate "Справочник пуст" as t %}{% translate "Добавьте первую категорию или загрузите начальные данные командой seed_initial_data." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Уведомления" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <div class="mb-4 flex items-center justify-between gap-2">
+    <h1 class="page-title mb-0">{% translate "Уведомления" %}</h1>
+    {% if unread_notifications_count %}
+      <form method="post" action="{% url 'notifications:read_all' %}">
+        {% csrf_token %}
+        <button type="submit" class="text-sm text-brand-700 dark:text-brand-400">{% translate "Прочитать все" %}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <ul class="divide-y divide-slate-200 dark:divide-slate-700 overflow-hidden rounded-[14px] border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+    {% for n in page %}
+      <li>
+        <form method="post" action="{% url 'notifications:open' n.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <span class="mt-2 size-2 shrink-0 rounded-full {% if n.is_read %}bg-transparent{% else %}bg-brand-500 dark:bg-brand-400{% endif %}"></span>
+            <span class="min-w-0">
+              <span class="block {% if not n.is_read %}font-semibold{% endif %}">{{ n.title }}</span>
+              {% if n.text %}<span class="mt-0.5 block text-sm text-slate-600 dark:text-slate-400">{{ n.text }}</span>{% endif %}
+              <span class="mt-1 block text-xs text-slate-600 dark:text-slate-400">{{ n.created_at|date:"d.m.Y H:i" }}</span>
+            </span>
+          </button>
+        </form>
+      </li>
+    {% empty %}
+      <li class="px-4 py-8 text-center text-slate-600 dark:text-slate-400">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}{% translate "Уведомлений пока нет." %}</li>
+    {% endfor %}
+  </ul>
+
+  {% if page.has_other_pages %}
+    <div class="mt-4 flex justify-between">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}" class="btn btn-secondary">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}" class="btn btn-secondary">{% translate "Дальше" %} →</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% load i18n humanize %}{% comment %}
+  Столбчатый график по дням (apps/panel/charts.py). Одна серия — легенда не нужна, её называет заголовок.
+  Наведение/фокус: подсказка <title> по всей ширине дня. Те же числа — в таблице ниже.
+{% endcomment %}
+<figure class="card">
+  <figcaption class="flex items-baseline justify-between gap-2">
+    <h3 id="chart-{{ kind }}-title" class="text-sm">{{ chart.title }}</h3>
+    <span class="text-xs text-slate-600 dark:text-slate-400">{% translate "последние 30 дней" %}</span>
+  </figcaption>
+  {% if chart.empty %}
+    <p class="py-10 text-center text-sm text-slate-600 dark:text-slate-400">{% translate "За 30 дней данных нет." %}</p>
+  {% else %}
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" class="mt-3 h-auto w-full" role="img" aria-labelledby="chart-{{ kind }}-title">
+    <line x1="0" x2="{{ chart.width }}" y1="{{ chart.baseline_y|stringformat:".1f" }}" y2="{{ chart.baseline_y|stringformat:".1f" }}" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="1"/>
+    {% for bar in chart.bars %}
+      <g class="group">
+        <title>{{ bar.title }}</title>
+        <rect x="{{ bar.slot_x|stringformat:'.1f' }}" y="0" width="{{ bar.slot_w|stringformat:'.1f' }}" height="{{ chart.baseline_y|stringformat:".1f" }}" fill="transparent"/>
+        {% if bar.path %}<path d="{{ bar.path }}" class="fill-brand-600 group-hover:fill-brand-800 dark:fill-brand-400 dark:group-hover:fill-brand-300"/>{% endif %}
+      </g>
+    {% endfor %}
+    {% if chart.max_label %}
+      <text x="{{ chart.max_x|stringformat:'.1f' }}" y="{{ chart.max_y|stringformat:'.1f' }}" text-anchor="middle" class="fill-slate-700 text-[11px] font-semibold dark:fill-slate-300">{{ chart.max_label }}</text>
+    {% endif %}
+    {% for x, label in chart.ticks %}
+      <text x="{{ x|stringformat:'.1f' }}" y="{{ chart.height|add:'-6' }}" text-anchor="middle" class="fill-slate-600 text-[11px] dark:fill-slate-400">{{ label }}</text>
+    {% endfor %}
+  </svg>
+  {% endif %}
+  <details class="mt-2 text-sm">
+    <summary class="cursor-pointer text-brand-700 dark:text-brand-400">{% translate "Показать таблицей" %}</summary>
+    <div class="mt-2 max-h-64 overflow-y-auto">
+      <table class="w-full text-left">
+        <thead class="text-slate-600 dark:text-slate-400"><tr><th class="py-1 font-medium">{% translate "День" %}</th><th class="py-1 text-right font-medium">{{ chart.title }}</th></tr></thead>
+        <tbody>
+          {% for bar in chart.bars reversed %}
+            <tr class="border-t border-slate-200 dark:border-slate-700">
+              <td class="py-1">{{ bar.day_label }}</td>
+              <td class="py-1 text-right tabular-nums">{{ bar.label }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

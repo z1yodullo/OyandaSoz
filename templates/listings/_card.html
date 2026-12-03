@@ -1,0 +1,21 @@
+{% load i18n ui %}
+{# Карточка в сетке каталога: наименование, марка, НАША цена, адрес склада, значки #}
+<a href="{% url 'listings:detail' listing.pk %}" class="card card-hover flex gap-3 p-3 text-slate-900 dark:text-slate-100 no-underline hover:no-underline sm:flex-col sm:p-0 sm:overflow-hidden">
+  <div class="size-24 shrink-0 overflow-hidden rounded-[10px] bg-slate-100 dark:bg-slate-700 sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-none">
+    {% include "includes/listing_image.html" with img=listing.display_image alt=listing.title %}
+  </div>
+  <div class="min-w-0 flex-1 sm:p-4">
+    <p class="line-clamp-2 font-semibold leading-snug">{{ listing.product.name }}</p>
+    {% if listing.grade %}<p class="text-sm text-slate-600 dark:text-slate-400">{{ listing.grade.name }}</p>{% endif %}
+    <p class="num mt-1 text-lg tabular-nums text-brand-700 dark:text-brand-400">
+      {{ listing.client_price|money }} <span class="text-sm font-normal text-slate-600 dark:text-slate-400">/ {{ listing.product.unit.short_name }}</span>
+    </p>
+    <p class="mt-1 truncate text-sm text-slate-600 dark:text-slate-400">{% ui_icon "pin" "size-4" %} {{ listing.warehouse_address }}</p>
+    <div class="mt-2 flex flex-wrap gap-1">
+      {% include "includes/dealer_badges.html" with dealer=listing.dealer %}
+      {% if listing.is_stale %}
+        <span class="chip border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">{% ui_icon "clock" "size-3.5" %}{% translate "Цена может быть неактуальной" %}</span>
+      {% endif %}
+    </div>
+  </div>
+</a>

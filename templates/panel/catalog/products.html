@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{% translate "Товары справочника" %}{% endblock %}
+
+{% block content %}
+{% include "panel/catalog/_tabs.html" %}
+
+<form method="get" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
+  <div class="flex-1">
+    <label for="p-q" class="sr-only">{% translate "Поиск" %}</label>
+    <input id="p-q" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Товар или марка' %}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+  </div>
+  <label for="p-cat" class="sr-only">{% translate "Категория" %}</label>
+  <select id="p-cat" name="category" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+    <option value="">{% translate "Все категории" %}</option>
+    {% for c in categories %}<option value="{{ c.pk }}" {% if category_id == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">{% translate "Показать" %}</button>
+  {% if can_edit %}<a href="{% url 'panel:catalog_product_new' %}{% if category_id %}?category={{ category_id }}{% endif %}" class="btn btn-secondary">+ {% translate "Товар" %}</a>{% endif %}
+</form>
+
+{% if page.object_list %}
+  <ul class="card mt-4 divide-y divide-slate-200 p-0 dark:divide-slate-700">
+    {% for p in page %}
+      <li>
+        <a href="{% url 'panel:catalog_product' p.pk %}" class="flex flex-col gap-1 px-4 py-3 no-underline hover:bg-slate-50 hover:no-underline sm:flex-row sm:items-center sm:justify-between dark:hover:bg-slate-900">
+          <span>
+            <span class="block font-medium text-slate-900 dark:text-slate-100">{{ p.name }}</span>
+            <span class="block text-sm text-slate-600 dark:text-slate-400">{{ p.category.name }} · {{ p.unit.short_name }} · {% blocktranslate count n=p.grades_count %}{{ n }} марка{% plural %}{{ n }} марок{% endblocktranslate %} · {% blocktranslate count n=p.listings_count %}{{ n }} карточка дилеров{% plural %}{{ n }} карточек дилеров{% endblocktranslate %}</span>
+          </span>
+          {% if p.is_active %}{% badge _("активен") "green" %}{% else %}{% badge _("скрыт") "slate" %}{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="mt-4 flex items-center justify-between text-sm">
+      {% if page.has_previous %}<a class="btn btn-secondary" href="?category={{ category_id|default:'' }}&amp;q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">← {% translate "Назад" %}</a>{% else %}<span></span>{% endif %}
+      <span class="text-slate-600 dark:text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-secondary" href="?category={{ category_id|default:'' }}&amp;q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">{% translate "Дальше" %} →</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  {% translate "Товаров не найдено" as t %}{% translate "Измените поиск или выберите другую категорию." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

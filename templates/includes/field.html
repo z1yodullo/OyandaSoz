@@ -1,0 +1,22 @@
+{% comment %}
+  Универсальный вывод поля формы: {% include "includes/field.html" with field=form.name %}
+  Радиокнопки выводятся крупными карточками (удобно на телефоне).
+{% endcomment %}
+{% if field.is_hidden %}
+  {{ field }}
+{% else %}
+  <div class="field{% if field.widget_type == 'radioselect' %} radio-cards{% endif %}"{% if wrapper_id %} id="{{ wrapper_id }}"{% endif %}>
+    {% if field.widget_type == "checkbox" %}
+      <label class="flex items-center gap-3 text-base">{{ field }} {{ field.label }}</label>
+    {% else %}
+      {% if field.widget_type == "radioselect" %}
+        <span class="field-label">{{ field.label }}{% if field.field.required %} <span class="text-red-600 dark:text-red-400">*</span>{% endif %}</span>
+      {% else %}
+        <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-red-600 dark:text-red-400">*</span>{% endif %}</label>
+      {% endif %}
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}<p class="field-help">{{ field.help_text|safe }}</p>{% endif %}
+    {% for error in field.errors %}<p class="field-errors">{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}

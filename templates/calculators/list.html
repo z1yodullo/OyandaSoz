@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Строительные калькуляторы" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Строительные калькуляторы" %}</h1>
+<p class="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">{% translate "Посчитайте, сколько материала нужно на объект, — результат в мешках, штуках, м³ и тоннах, как в нашем каталоге." %}</p>
+
+{% if calculators %}
+<ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  {% for calc in calculators %}
+    <li>
+      <a href="{% url 'calculators:detail' calc.slug %}" class="card card-hover flex h-full items-start gap-3 text-slate-900 no-underline hover:no-underline dark:text-slate-100">
+        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-800 dark:bg-brand-500/10 dark:text-brand-300">{% ui_icon calc.icon "size-5" %}</span>
+        <span>
+          <span class="block font-semibold">{{ calc.name }}</span>
+          {% if calc.description %}<span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">{{ calc.description }}</span>{% endif %}
+        </span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+  <div class="card mt-6 text-center text-slate-600 dark:text-slate-400">{% translate "Калькуляторы скоро появятся." %}</div>
+{% endif %}
+{% endblock %}

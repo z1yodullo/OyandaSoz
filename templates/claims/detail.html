@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+{% comment %}
+  Карточка претензии для снабженца и дилера (is_dealer). Данных снабженца здесь нет вообще — дилеру
+  показываем только заказ (номер, товар, количество), описание и фото.
+{% endcomment %}
+
+{% block title %}{% translate "Претензия" %} {{ claim.number }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <a href="{% if is_dealer %}{% url 'claims:dealer_list' %}{% else %}{% url 'claims:list' %}{% endif %}" class="text-sm">← {% translate "Все претензии" %}</a>
+  <div class="mt-2 flex flex-wrap items-start justify-between gap-2">
+    <h1>{% translate "Претензия" %} {{ claim.number }}</h1>
+    {% include "claims/_status.html" %}
+  </div>
+  <p class="mt-1 text-slate-600 dark:text-slate-400">
+    {% translate "Заказ" %} {% if is_dealer %}<a href="{% url 'orders:dealer_detail' claim.order.pk %}">{{ claim.order.number }}</a>{% else %}<a href="{% url 'orders:detail' claim.order.pk %}">{{ claim.order.number }}</a>{% endif %}
+    · {{ claim.order.title }} · {{ claim.order.quantity|floatformat:"-2" }} {{ claim.order.unit_name }} · {{ claim.created_at|date:"d.m.Y" }}</p>
+
+  <section class="card mt-4">
+    <h2 class="text-xl">{{ claim.get_kind_display }}</h2>
+    <p class="mt-2 whitespace-pre-line">{{ claim.description }}</p>
+    {% if photos %}
+      <ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {% for photo in photos %}
+          <li><a href="{% url 'claims:photo' photo.pk %}" target="_blank" rel="noopener"><img src="{% url 'claims:photo' photo.pk %}" alt="{% translate 'Фото к претензии' %}" class="aspect-square w-full rounded-[10px] object-cover" loading="lazy"></a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+
+  {% if claim.dealer_explanation %}
+  <section class="card mt-4">
+    <h2 class="text-xl">{% translate "Объяснение дилера" %}</h2>
+    <p class="mt-2 whitespace-pre-line">{{ claim.dealer_explanation }}</p>
+  </section>
+  {% endif %}
+
+  {% if claim.decision %}
+  <section class="card mt-4 border-brand-300">
+    <h2 class="text-xl">{% translate "Решение" %}: {{ claim.get_decision_display }}</h2>
+    <p class="mt-2 whitespace-pre-line">{{ claim.decision_comment }}</p>
+    <dl class="mt-3 grid gap-1 text-sm">
+      {% if is_dealer %}
+        <div><dt class="inline text-slate-600 dark:text-slate-400">{% translate "Виновник" %}:</dt> <dd class="inline">{{ claim.get_culprit_display }}</dd></div>
+        {% if claim.dealer_deduction %}<div><dt class="inline text-slate-600 dark:text-slate-400">{% translate "Удержано из оплаты вам" %}:</dt> <dd class="inline num">{{ claim.dealer_deduction|money }}</dd></div>{% endif %}
+      {% else %}
+        {% if claim.refund_amount %}<div><dt class="inline text-slate-600 dark:text-slate-400">{% translate "Сумма заказа уменьшена на" %}:</dt> <dd class="inline num">{{ claim.refund_amount|money }}</dd></div>{% endif %}
+        {% if claim.cash_refund %}<div><dt class="inline text-slate-600 dark:text-slate-400">{% translate "Возврат наличными" %}:</dt> <dd class="inline num">{{ claim.cash_refund|money }}</dd></div>{% endif %}
+      {% endif %}
+    </dl>
+  </section>
+  {% endif %}
+
+  {% if is_dealer and claim.is_active %}
+  <form method="post" class="card mt-4">
+    {% csrf_token %}
+    {% include "includes/field.html" with field=form.text %}
+    <button type="submit" class="btn btn-primary">{% if claim.dealer_explanation %}{% translate "Обновить объяснение" %}{% else %}{% translate "Отправить объяснение" %}{% endif %}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

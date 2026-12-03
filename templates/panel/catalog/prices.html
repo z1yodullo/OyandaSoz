@@ -1,0 +1,51 @@
+{% extends "panel/base.html" %}
+{% load i18n ui panel_tags %}
+
+{% block title %}{% translate "История цен" %}{% endblock %}
+
+{% block content %}
+{% include "panel/catalog/_tabs.html" %}
+<p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{% if dealer_prices %}{% translate "Цены дилеров (без наценки)." %}{% else %}{% translate "Наши цены (с наценкой); цены дилеров вам не показываются." %}{% endif %}</p>
+
+<form method="get" class="card mt-4 grid gap-3 sm:grid-cols-4 sm:items-end">
+  <div class="field mb-0 sm:col-span-2"><label for="p-product" class="field-label">{% translate "Позиция справочника" %}</label>
+    <select id="p-product" name="product">
+      <option value="">{% translate "— выберите —" %}</option>
+      {% regroup products by category as groups %}
+      {% for g in groups %}<optgroup label="{{ g.grouper.name }}">{% for p in g.list %}<option value="{{ p.pk }}" {% if product and p.pk == product.pk %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</optgroup>{% endfor %}
+    </select></div>
+  <div class="field mb-0"><label for="p-grade" class="field-label">{% translate "Марка" %}</label>
+    <select id="p-grade" name="grade"><option value="">{% translate "любая" %}</option>{% for g in grades %}<option value="{{ g.pk }}" {% if grade and g.pk == grade.pk %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></div>
+  <div class="field mb-0"><label for="p-days" class="field-label">{% translate "Период, дней" %}</label>
+    <select id="p-days" name="days">{% for d in periods %}<option value="{{ d }}" {% if d == days %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <button type="submit" class="btn btn-primary sm:col-span-4 sm:w-auto">{% translate "Показать" %}</button>
+</form>
+
+{% if chart %}
+  <div class="card mt-4">{% include "includes/line_chart.html" with chart=chart chart_id="market" %}</div>
+{% endif %}
+
+<section class="card mt-4" aria-labelledby="sharp-title">
+  <h2 id="sharp-title" class="text-xl">{% translate "Резкие изменения за 30 дней" %}</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Цена дилера изменилась больше чем на ±15% по сравнению с ценой неделей раньше." %}</p>
+  {% if sharp %}
+    <div class="mt-3 overflow-x-auto">
+      <table class="table w-full text-sm">
+        <thead><tr><th scope="col" class="text-left">{% translate "Когда" %}</th><th scope="col" class="text-left">{% translate "Товар" %}</th><th scope="col" class="text-left">{% translate "Дилер" %}</th>
+          {% if dealer_prices %}<th scope="col" class="text-right">{% translate "Было → стало" %}</th>{% endif %}<th scope="col" class="text-right">{% translate "Изменение" %}</th></tr></thead>
+        <tbody>
+          {% for s in sharp %}
+            <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+              <td class="whitespace-nowrap">{{ s.change.changed_at|date:"d.m.Y H:i" }}</td>
+              <td><a href="{% url 'panel:price_listing' s.change.listing_id %}">{{ s.change.listing.title }}</a></td>
+              <td>{{ s.change.listing.dealer }}</td>
+              {% if dealer_prices %}<td class="num whitespace-nowrap text-right">{{ s.before|money }} → {{ s.change.new_price|money }}</td>{% endif %}
+              <td class="num text-right {% if s.percent > 0 %}text-danger dark:text-red-300{% else %}text-brand-green-700 dark:text-brand-green-300{% endif %}">{% if s.percent > 0 %}+{% endif %}{{ s.percent }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Резких изменений не было." %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags %}
+
+{% block title %}{{ calculator.name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:calculators' %}" class="text-sm">← {% translate "Калькуляторы" %}</a>
+<h1 class="mt-2">{{ calculator.name }}</h1>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+  {% if not can_edit %}{% ui_icon "lock" "size-4" %} {% translate "Только просмотр. Нормы правят модератор и суперадмин." %} · {% endif %}
+  <a href="{% url 'calculators:detail' calculator.slug %}" target="_blank" rel="noopener">{% translate "Открыть на сайте" %}</a>
+</p>
+
+<form method="post" class="mt-4 space-y-4">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" with form=form %}
+
+  <section class="card" aria-labelledby="main-title">
+    <h2 id="main-title" class="text-xl">{% translate "Общее" %}</h2>
+    <div class="mt-3 grid gap-x-4 sm:grid-cols-2">
+      {% include "includes/field.html" with field=form.name %}
+      {% include "includes/field.html" with field=form.reserve_percent %}
+    </div>
+    {% include "includes/field.html" with field=form.description %}
+    {% include "includes/field.html" with field=form.is_active %}
+  </section>
+
+  <section class="card" aria-labelledby="norms-title">
+    <h2 id="norms-title" class="text-xl">{% translate "Нормы расхода" %}</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="table w-full text-sm">
+        <thead><tr><th scope="col" class="text-left">{% translate "Норма" %}</th><th scope="col" class="w-40 text-left">{% translate "Значение" %}</th><th scope="col" class="text-left">{% translate "Единица" %}</th></tr></thead>
+        <tbody>
+          {% for norm, field in form.norm_rows %}
+            <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+              <td><label for="{{ field.id_for_label }}">{{ norm.label }}</label></td>
+              <td class="field mb-0">{{ field }}{% for e in field.errors %}<p class="field-errors">{{ e }}</p>{% endfor %}</td>
+              <td class="text-slate-600 dark:text-slate-400">{{ norm.unit }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="mat-title">
+    <h2 id="mat-title" class="text-xl">{% translate "Материалы и справочник" %}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Количество переводится в единицу товара справочника: мешок цемента 50 кг → 50 кг в 1 единице; цемент навалом (т) → 1000. Без связи позиция показывается без цены и кнопки заявки." %}</p>
+    <ul class="mt-3 divide-y divide-slate-200 dark:divide-slate-700">
+      {% for m, pos, pack, step in form.material_rows %}
+        <li class="py-3">
+          <p class="font-semibold">{{ m.label }} <span class="text-sm font-normal text-slate-600 dark:text-slate-400">({% translate "считается в" %} {{ m.base_unit }})</span>
+            {% if not m.product_id %}{% badge _("не связан") "amber" %}{% endif %}</p>
+          <div class="mt-2 grid gap-x-3 sm:grid-cols-4">
+            <div class="field sm:col-span-2"><label class="field-label" for="{{ pos.id_for_label }}">{% translate "Позиция справочника" %}</label>{{ pos }}{% for e in pos.errors %}<p class="field-errors">{{ e }}</p>{% endfor %}</div>
+            <div class="field"><label class="field-label" for="{{ pack.id_for_label }}">{{ pack.label }}</label>{{ pack }}{% for e in pack.errors %}<p class="field-errors">{{ e }}</p>{% endfor %}</div>
+            <div class="field"><label class="field-label" for="{{ step.id_for_label }}">{{ step.label }}</label>{{ step }}{% for e in step.errors %}<p class="field-errors">{{ e }}</p>{% endfor %}</div>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if can_edit %}<button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>{% endif %}
+</form>
+{% endblock %}

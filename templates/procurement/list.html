@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Мои заявки" %}{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="page-title mb-0">{% translate "Мои заявки" %}</h1>
+  <div class="flex flex-wrap gap-2">
+    {% if draft_count %}<a href="{% url 'procurement:draft' %}" class="btn btn-secondary">{% translate "Черновик" %} ({{ draft_count }})</a>{% endif %}
+    <a href="{% url 'calculators:list' %}" class="btn btn-tertiary">{% ui_icon "calculator" "size-5" %} {% translate "Калькуляторы" %}</a>
+    {% if can_create %}<a href="{% url 'procurement:create' %}" class="btn btn-primary">+ {% translate "Новая заявка" %}</a>{% endif %}
+  </div>
+</div>
+
+{% if not can_create %}
+  <div class="alert alert-warning">
+    {% translate "Размещать заявки можно после верификации." %}
+    <a href="{% url 'accounts:verification' %}">{% translate "Пройти верификацию" %}</a>
+  </div>
+{% endif %}
+
+{% if page.object_list %}
+  <div class="space-y-2">
+    {% for demand in page %}
+      <a href="{% url 'procurement:detail' demand.pk %}" class="card block p-3 text-slate-900 dark:text-slate-100 hover:no-underline hover:shadow-md sm:p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold">{{ demand.title }}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+              {{ demand.quantity|qty }} {{ demand.product.unit.short_name }}
+              {% if demand.budget %}· {% translate "бюджет" %} {{ demand.budget|money }} ({{ demand.get_budget_type_display|lower }}){% endif %}
+            </p>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">#{{ demand.pk }} · {{ demand.created_at|date:"d.m.Y" }}{% if demand.needed_by %} · {% translate "нужно к" %} {{ demand.needed_by|date:"d.m.Y" }}{% endif %}</p>
+          </div>
+          <span class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium {% if demand.is_open %}bg-brand-green-100 dark:bg-brand-green-400/15 text-brand-green-800 dark:text-brand-green-300{% else %}bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300{% endif %}">{{ demand.get_status_display }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="card text-center">{% include "includes/logo_main.html" with cls="mb-3 h-20" %}
+    <p class="text-slate-600 dark:text-slate-400">{% translate "Опишите, что нужно для объекта, — мы подберём товары, а дилеры пришлют предложения." %}</p>
+    {% if can_create %}<a href="{% url 'procurement:create' %}" class="btn btn-primary mt-3">{% translate "Разместить первую заявку" %}</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

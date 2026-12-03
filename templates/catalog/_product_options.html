@@ -1,0 +1,4 @@
+{# Ответ HTMX: варианты товара + сброс списка марок (out-of-band) #}
+<option value="">{{ empty_label }}</option>
+{% for p in products %}<option value="{{ p.pk }}">{{ p.name }}</option>{% endfor %}
+<select id="id_grade" hx-swap-oob="innerHTML"><option value="">{{ empty_label }}</option></select>

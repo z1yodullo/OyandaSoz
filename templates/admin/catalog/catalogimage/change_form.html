@@ -1,0 +1,14 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+  {% if original %}
+    <li>
+      <form method="post" action="{% url 'admin:catalog_catalogimage_regenerate' original.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="button" style="border-radius:15px;padding:4px 12px;border:0;cursor:pointer;background:#15803d;color:#fff">↻ {% translate "Перегенерировать" %}</button>
+      </form>
+    </li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

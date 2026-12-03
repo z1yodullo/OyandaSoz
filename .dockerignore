@@ -1,0 +1,11 @@
+.venv
+.git
+**/__pycache__
+media
+private_media
+staticfiles
+node_modules
+static/dist
+.env
+.pytest_cache
+design

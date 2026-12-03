@@ -1,0 +1,14 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+  {% if original %}
+    {% for code, label in transitions %}
+      <li>
+        <a href="{% url opts|admin_urlname:'status' original.pk code %}"
+           style="background:{% if code == 'cancelled' %}#b91c1c{% else %}#15803d{% endif %}">→ {{ label }}</a>
+      </li>
+    {% endfor %}
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

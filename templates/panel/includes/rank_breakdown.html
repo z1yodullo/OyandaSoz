@@ -1,0 +1,9 @@
+{% load i18n %}{# Разбивка оценки подбора: «цена 40%, надёжность 35%…». Параметр: r (RankedListing) #}
+<details class="mt-2 text-sm">
+  <summary class="cursor-pointer"><span class="font-semibold">{% translate "Оценка подбора" %}: <span class="num">{{ r.score|floatformat:1 }}</span></span>
+    <span class="text-slate-600 dark:text-slate-400">— {% for label, share, points, value in r.breakdown|slice:":3" %}{{ label }} {{ share }}%{% if not forloop.last %}, {% endif %}{% endfor %}</span></summary>
+  <table class="mt-2 w-full text-left text-xs">
+    <thead class="text-slate-600 dark:text-slate-400"><tr><th class="py-1">{% translate "Показатель" %}</th><th class="py-1 text-right">{% translate "Значение 0–1" %}</th><th class="py-1 text-right">{% translate "Баллы" %}</th><th class="py-1 text-right">{% translate "Доля" %}</th></tr></thead>
+    <tbody>{% for label, share, points, value in r.breakdown %}<tr class="border-t border-slate-200 dark:border-slate-700"><td class="py-1">{{ label }}</td><td class="py-1 text-right tabular-nums">{{ value }}</td><td class="py-1 text-right tabular-nums">{{ points }}</td><td class="py-1 text-right tabular-nums">{{ share }}%</td></tr>{% endfor %}</tbody>
+  </table>
+</details>

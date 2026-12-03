@@ -1,0 +1,80 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls ui %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .sm-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; margin:12px 0 24px; }
+  .sm-tile { border:1px solid var(--hairline-color); border-radius:8px; padding:12px 14px; background:var(--body-bg); }
+  .sm-tile .lbl { color:var(--body-quiet-color); font-size:12px; }
+  .sm-tile .val { font-size:20px; font-weight:600; margin-top:4px; }
+  .sm-warn .val { color:#b45309; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate "Home" %}</a> ›
+  <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a> ›
+  {% translate "Сводка" %}
+</div>
+{% endblock %}
+
+{% block content %}
+<form method="get" style="margin-bottom:16px">
+  {% translate "Период" %}:
+  <input type="date" name="from" value="{{ s.date_from|date:'Y-m-d' }}">
+  — <input type="date" name="to" value="{{ s.date_to|date:'Y-m-d' }}">
+  <input type="submit" value="{% translate 'Показать' %}">
+</form>
+
+<h2>{% translate "Заказы, созданные в периоде" %} ({{ s.orders_count }})</h2>
+<div class="sm-grid">
+  <div class="sm-tile"><div class="lbl">{% translate "Оборот (сумма клиентам)" %}</div><div class="val">{{ s.turnover|money }}</div></div>
+  <div class="sm-tile"><div class="lbl">{% translate "Наша наценка" %}</div><div class="val">{{ s.margin|money }}</div></div>
+  <div class="sm-tile"><div class="lbl">{% translate "Доставка" %}</div><div class="val">{{ s.delivery_total|money }}</div></div>
+  <div class="sm-tile"><div class="lbl">{% translate "Сумма дилерам" %}</div><div class="val">{{ s.dealer_total|money }}</div></div>
+</div>
+<table>
+  <thead><tr>{% for label, n in s.status_counts %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody><tr>{% for label, n in s.status_counts %}<td>{{ n }}</td>{% endfor %}</tr></tbody>
+</table>
+
+<h2 style="margin-top:24px">{% translate "Наличные за период (по дате платежа)" %}</h2>
+<div class="sm-grid">
+  <div class="sm-tile"><div class="lbl">{% translate "Получено от клиентов" %}</div><div class="val">{{ s.cash_in|money }}</div></div>
+  <div class="sm-tile"><div class="lbl">{% translate "Возвращено клиентам" %}</div><div class="val">{{ s.refunds|money }}</div></div>
+  <div class="sm-tile"><div class="lbl">{% translate "Выплачено дилерам" %}</div><div class="val">{{ s.paid_to_dealers|money }}</div></div>
+  <div class="sm-tile"><div class="lbl">{% translate "Остаток в кассе за период" %}</div><div class="val">{{ s.net_cash|money }}</div></div>
+</div>
+
+<h2>{% translate "Долги на сегодня" %}</h2>
+<div class="sm-grid">
+  <div class="sm-tile sm-warn"><div class="lbl">{% translate "Клиенты должны нам" %}</div><div class="val">{{ s.client_debt|money }}</div></div>
+  <div class="sm-tile sm-warn"><div class="lbl">{% translate "Мы должны дилерам" %}</div><div class="val">{{ s.dealer_debt|money }}</div></div>
+  <div class="sm-tile sm-warn"><div class="lbl">{% translate "Вернуть клиентам (отменённые)" %}</div><div class="val">{{ s.refund_debt|money }}</div></div>
+</div>
+
+{% if s.debtors %}
+<table style="width:100%">
+  <thead><tr>
+    <th>{% translate "Заказ" %}</th><th>{% translate "Статус" %}</th><th>{% translate "Клиент" %}</th><th>{% translate "Дилер" %}</th>
+    <th>{% translate "Долг клиента" %}</th><th>{% translate "Долг дилеру" %}</th><th>{% translate "Вернуть" %}</th>
+  </tr></thead>
+  <tbody>
+  {% for o in s.debtors %}
+    <tr>
+      <td><a href="{% url opts|admin_urlname:'change' o.pk %}">{{ o.number }}</a> {{ o.title }}</td>
+      <td>{{ o.get_status_display }}</td>
+      <td>{{ o.supplier.user.get_full_name|default:o.supplier.user.email }} {{ o.supplier.user.phone }}</td>
+      <td>{{ o.dealer }}</td>
+      <td>{{ o.client_due|money }}</td>
+      <td>{{ o.dealer_due|money }}</td>
+      <td>{{ o.refund_due|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{% translate "Долгов нет." %}</p>
+{% endif %}
+{% endblock %}

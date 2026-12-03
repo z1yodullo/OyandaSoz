@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% translate "Здравствуйте!" %}
+
+{% if code %}{% translate "Ваш код подтверждения email:" %}
+
+{{ code }}
+
+{% translate "Введите его на странице регистрации. Код действует 15 минут." %}{% else %}{% translate "Чтобы подтвердить email, откройте ссылку:" %} {{ activate_url }}{% endif %}
+
+{% translate "Если вы не регистрировались на OYANDASOZ, просто удалите это письмо." %}{% endautoescape %}

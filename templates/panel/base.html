@@ -1,0 +1,96 @@
+{% load static i18n panel_tags %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+{% comment %}
+  Макет панели управления (/panel/): тот же бренд, тема и логотипы, что на сайте.
+  Телефон: шапка + меню-раскрывашка (работает без JS). От 1024px: меню слева.
+  Пункты меню — только разделы сотрудника (panel_menu из context_processors.panel).
+{% endcomment %}
+<html lang="{{ LANGUAGE_CODE }}" data-theme-server="{{ user.theme }}"{% if user.theme == "dark" %} class="dark"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  {% include "includes/theme_head.html" %}
+  <title>{% block title %}{% translate "Панель управления" %}{% endblock %} · {{ SITE_NAME }}</title>
+  {% include "includes/fonts.html" %}
+  <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+  <link rel="icon" href="{% static 'img/icons/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/icons/favicon-32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/icons/apple-touch-icon.png' %}">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
+  <script src="{% static 'dist/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% static 'js/confirm.js' %}" defer></script>
+  <script src="{% static 'js/panel.js' %}" defer></script>
+</head>
+<body class="min-h-dvh" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' data-counters-url="{% url 'panel:counters' %}">
+  <a href="#panel-main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 dark:focus:bg-slate-800">{% translate "К содержимому" %}</a>
+
+  {# --- Меню слева (от 1024px) --- #}
+  <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 lg:flex">
+    <a href="{% url 'panel:dashboard' %}" class="flex h-16 items-center gap-2 border-b border-slate-200 px-5 no-underline hover:no-underline dark:border-slate-700">
+      <img src="{% static 'img/logo/web/oyandasoz-logo-horizontal.png' %}" alt="OyandaSoz" class="logo-light h-8 w-auto">
+      <img src="{% static 'img/logo/web/oyandasoz-logo-horizontal-dark.png' %}" alt="OyandaSoz" class="logo-dark h-8 w-auto">
+    </a>
+    <nav class="flex-1 overflow-y-auto p-3" aria-label="{% translate 'Разделы панели' %}">
+      {% include "panel/includes/menu.html" %}
+    </nav>
+    <p class="border-t border-slate-200 px-5 py-3 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400">
+      {% translate "Панель управления" %} · {{ SITE_NAME }}
+    </p>
+  </aside>
+
+  <div class="lg:pl-64">
+    {# --- Шапка --- #}
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
+      <div class="flex h-14 items-center gap-2 px-3 sm:px-6 lg:h-16">
+        <a href="{% url 'panel:dashboard' %}" class="flex shrink-0 items-center no-underline hover:no-underline lg:hidden">
+          <img src="{% static 'img/logo/web/oyandasoz-icon.png' %}" alt="OyandaSoz" width="36" height="36" class="h-9 w-auto">
+        </a>
+        <form method="get" action="{% url 'panel:search' %}" role="search" class="min-w-0 flex-1">
+          <label for="panel-search" class="sr-only">{% translate "Поиск" %}</label>
+          <input id="panel-search" type="search" name="q" value="{{ request.GET.q|default:'' }}"
+                 placeholder="{% translate 'Заказ №, имя, телефон, ИНН…' %}"
+                 class="w-full max-w-md rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-brand-400 dark:focus:ring-brand-400/30">
+        </form>
+        {% include "includes/theme_toggle.html" %}
+        <a href="{% url 'core:home' %}" class="hidden rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:no-underline dark:text-slate-300 dark:hover:bg-slate-700 sm:inline-flex" title="{% translate 'Открыть сайт' %}">{% translate "На сайт" %}</a>
+        <form method="post" action="{% url 'account_logout' %}" class="shrink-0">
+          {% csrf_token %}
+          <button type="submit" class="inline-flex size-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700" aria-label="{% translate 'Выйти' %}" title="{% translate 'Выйти' %} ({{ user.email }})">
+            {% icon "M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" "size-6" %}
+          </button>
+        </form>
+      </div>
+      {# --- Меню на телефоне: раскрывашка без JS --- #}
+      <details class="group border-t border-slate-200 dark:border-slate-700 lg:hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-200">
+          <span class="flex items-center gap-2">
+            {% icon "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" %}
+            {% for s in panel_menu %}{% if s.key == panel_section %}{{ s.title }}{% endif %}{% endfor %}
+            {% if not panel_section %}{% translate "Меню" %}{% endif %}
+          </span>
+          <span class="text-xs text-slate-600 group-open:hidden dark:text-slate-400">{% translate "все разделы" %}</span>
+        </summary>
+        <nav class="max-h-[70vh] overflow-y-auto px-3 pb-3" aria-label="{% translate 'Разделы панели' %}">
+          {% include "panel/includes/menu.html" %}
+        </nav>
+      </details>
+    </header>
+
+    <main id="panel-main" class="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% include "panel/includes/confirm_dialog.html" %}
+
+  {# Уведомления в реальном времени + обновление счётчиков меню #}
+  <div id="toast" class="fixed inset-x-3 bottom-4 z-40 hidden rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg dark:bg-slate-700 sm:inset-x-auto sm:right-4 sm:max-w-sm" role="status" aria-live="polite">
+    <a id="toast-link" class="block text-white no-underline hover:no-underline"><strong id="toast-title"></strong><span id="toast-text" class="mt-0.5 block text-slate-300"></span></a>
+  </div>
+  <script src="{% static 'js/realtime.js' %}" defer></script>
+  {% block extra_body %}{% endblock %}
+</body>
+</html>

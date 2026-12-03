@@ -1,0 +1,12 @@
+{% load i18n %}{# Вкладки раздела «Финансы». finance_tab: summary | cash | transfers | receivables | payables | acts | reports #}
+<nav class="mt-3 flex gap-1 overflow-x-auto border-b border-slate-200 text-sm dark:border-slate-700" aria-label="{% translate 'Разделы финансов' %}">
+  {% url 'panel:finance' as u1 %}{% url 'panel:finance_cash' as u2 %}{% url 'panel:finance_transfers' as u3 %}{% url 'panel:finance_receivables' as u4 %}{% url 'panel:finance_payables' as u5 %}{% url 'panel:finance_acts' as u6 %}{% url 'panel:finance_reports' as u7 %}
+  {% translate "Сводка" as l1 %}{% translate "Касса" as l2 %}{% translate "Передачи" as l3 %}{% translate "Дебиторка" as l4 %}{% translate "Кредиторка" as l5 %}{% translate "Акты сверки" as l6 %}{% translate "Прибыль и движение денег" as l7 %}
+  {% include "panel/finance/_tab.html" with url=u1 label=l1 key="summary" %}
+  {% include "panel/finance/_tab.html" with url=u2 label=l2 key="cash" %}
+  {% include "panel/finance/_tab.html" with url=u3 label=l3 key="transfers" %}
+  {% include "panel/finance/_tab.html" with url=u4 label=l4 key="receivables" %}
+  {% include "panel/finance/_tab.html" with url=u5 label=l5 key="payables" %}
+  {% include "panel/finance/_tab.html" with url=u6 label=l6 key="acts" %}
+  {% if show_revenue %}{% include "panel/finance/_tab.html" with url=u7 label=l7 key="reports" %}{% endif %}
+</nav>

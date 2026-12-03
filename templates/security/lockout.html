@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Вход временно заблокирован" %}{% endblock %}
+
+{% block content %}
+<div class="card mx-auto max-w-lg py-10 text-center">
+  {% include "includes/logo_main.html" with cls="h-20" %}
+  <h1 class="mt-6">{% translate "Слишком много неудачных попыток входа" %}</h1>
+  <p class="mt-2 text-slate-600 dark:text-slate-400">
+    {% translate "Для защиты аккаунта вход с этого устройства заблокирован на 30 минут. Попробуйте позже или восстановите пароль." %}
+  </p>
+  <div class="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+    <a href="{% url 'account_reset_password' %}" class="btn btn-primary">{% translate "Восстановить пароль" %}</a>
+    <a href="{% url 'core:home' %}" class="btn btn-secondary">{% translate "На главную" %}</a>
+  </div>
+</div>
+{% endblock %}

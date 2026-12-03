@@ -1,0 +1,161 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags accounts_tags %}
+
+{% block title %}{% translate "Проверка" %}: {{ client.get_full_name|default:client.email }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'panel:verification' %}" class="text-sm">← {% translate "Очередь проверки" %}</a>
+
+<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="flex flex-wrap items-center gap-2">
+    {% if kind == "dealer" %}{{ profile.company_name|default:client.email }}{% else %}{{ client.get_full_name|default:client.email }}{% endif %}
+    {% verification_status_badge profile.verification_status %}
+    {% if kind == "dealer" and profile.is_trusted %}{% trusted_badge %}{% endif %}
+  </h1>
+  <a href="{% url 'panel:user_detail' client.pk %}" class="btn btn-secondary">{% translate "Карточка пользователя" %}</a>
+</div>
+<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+  {% if kind == "dealer" %}{% translate "Дилер" %}{% else %}{% translate "Снабженец" %}{% endif %}
+  {% if profile.submitted_at %} · {% translate "отправлено" %} {{ profile.submitted_at|date:"d.m.Y H:i" }}{% endif %}
+  {% if profile.reviewed_at %} · {% translate "проверено" %} {{ profile.reviewed_at|date:"d.m.Y H:i" }}{% if profile.reviewed_by %} ({{ profile.reviewed_by.get_full_name|default:profile.reviewed_by.email }}){% endif %}{% endif %}
+</p>
+{% if profile.verification_status == "rejected" and profile.rejection_reason %}
+  <div class="alert alert-error mt-3">{% translate "Причина отклонения" %}: {{ profile.rejection_reason }}</div>
+{% endif %}
+
+<div class="mt-4 grid gap-4 lg:grid-cols-5">
+  {# --- Документы --- #}
+  <section class="card lg:col-span-3" aria-labelledby="docs-title">
+    <h2 id="docs-title" class="text-xl">{% translate "Документы" %}</h2>
+    {% if not can_docs %}
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% ui_icon "lock" "size-4" %} {% translate "У вас нет права просматривать документы верификации." %}</p>
+    {% elif documents %}
+      <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% translate "Ссылки работают 5 минут и только у вас. Каждый просмотр записывается в журнал." %}</p>
+      <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+        {% for doc in documents %}
+          {% private_doc_url doc as doc_url %}
+          <li class="rounded-xl border border-slate-200 p-2 dark:border-slate-700">
+            <p class="mb-2 text-sm font-medium">{{ doc.get_doc_type_display }}</p>
+            {% if doc.is_image %}
+              <a href="{{ doc_url }}" target="_blank" rel="noopener" class="block">
+                <img src="{{ doc_url }}" alt="{{ doc.get_doc_type_display }}" loading="lazy" class="max-h-72 w-full rounded-lg bg-slate-100 object-contain dark:bg-slate-900">
+              </a>
+            {% else %}
+              <a href="{{ doc_url }}" target="_blank" rel="noopener" class="btn btn-secondary w-full">{% ui_icon "document" "size-5" %} {% translate "Открыть PDF" %}</a>
+            {% endif %}
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{{ doc.uploaded_at|date:"d.m.Y H:i" }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Документы не загружены." %}</p>
+    {% endif %}
+  </section>
+
+  {# --- Анкета --- #}
+  <section class="card lg:col-span-2" aria-labelledby="profile-title">
+    <h2 id="profile-title" class="text-xl">{% translate "Анкета" %}</h2>
+    <dl class="mt-3 space-y-2 text-sm">
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "ФИО в профиле" %}</dt><dd class="font-medium">{{ client.get_full_name|default:"—" }}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Контакты" %}</dt><dd>{{ client.email }}{% if client.phone %} · {{ client.phone }}{% endif %}</dd></div>
+      {% if kind == "supplier" %}
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Тип работы" %}</dt><dd>{{ profile.get_work_type_display|default:"—" }}</dd></div>
+        {% if profile.company_name %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Фирма" %}</dt><dd>{{ profile.company_name }}{% if profile.company_inn %} · {% translate "ИНН" %} {{ profile.company_inn }}{% endif %}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Адрес фирмы" %}</dt><dd>{{ profile.company_address|default:"—" }}</dd></div>
+        {% endif %}
+        {% if can_docs %}
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "ФИО по паспорту" %}</dt><dd class="font-medium">{{ profile.passport_full_name|default:"—" }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Номер паспорта" %}</dt><dd>{{ profile.passport_number|default:"—" }}</dd></div>
+          <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Паспорт действителен до" %}</dt>
+            <dd>{{ profile.passport_expires_at|date:"d.m.Y"|default:"—" }}{% if passport_expired %} {% badge _("просрочен") "red" %}{% endif %}</dd></div>
+        {% endif %}
+      {% else %}
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Форма" %}</dt><dd>{{ profile.get_legal_form_display|default:"—" }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Название" %}</dt><dd class="font-medium">{{ profile.company_name|default:"—" }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "ИНН" %}</dt><dd class="font-medium">{{ profile.inn|default:"—" }}</dd></div>
+        <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Склад" %}</dt><dd>{{ profile.warehouse_address|default:"—" }}{% if profile.district %}, {{ profile.district }}{% endif %}</dd></div>
+      {% endif %}
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Онлайн-проверка" %}
+          {% translate "Подсказка от госсервиса (если подключён). Решение всегда принимает человек." as tip %}{% include "panel/includes/hint.html" with text=tip %}</dt>
+        <dd>{{ profile.get_auto_check_status_display|default:_("не запускалась") }}{% if profile.auto_check_message %} — {{ profile.auto_check_message }}{% endif %}</dd></div>
+    </dl>
+  </section>
+</div>
+
+{# --- Чек-лист и решение --- #}
+<section class="card mt-4" aria-labelledby="check-title">
+  <h2 id="check-title" class="text-xl">{% translate "Чек-лист проверки" %}</h2>
+  {% if can_review %}
+    <form method="post" action="{% url 'panel:verification_review' kind profile.pk %}" class="mt-3">
+      {% csrf_token %}
+      <ul class="space-y-2">
+        {% for name, label, value in checklist %}
+          <li><label class="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
+            <input type="checkbox" name="{{ name }}" {% if value %}checked{% endif %} class="size-5"> {{ label }}
+          </label></li>
+        {% endfor %}
+      </ul>
+      <p class="field-help">{% translate "Подтвердить можно только при всех отмеченных пунктах." %}</p>
+      <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+        <button type="submit" name="_approve" value="1" class="btn btn-primary px-6">{% ui_icon "check" "size-5" %} {% translate "Подтвердить" %}</button>
+        <button type="submit" name="_save" value="1" class="btn btn-secondary">{% translate "Сохранить чек-лист" %}</button>
+      </div>
+    </form>
+    <form method="post" action="{% url 'panel:verification_reject' kind profile.pk %}" class="mt-3"
+          data-confirm="{% translate 'Отклонить верификацию? Пользователь увидит причину и сможет отправить документы заново.' %}"
+          data-confirm-reason="reason" data-confirm-button="{% translate 'Отклонить' %}" data-confirm-danger>
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">{% ui_icon "x-mark" "size-5" %} {% translate "Отклонить" %}</button>
+    </form>
+  {% else %}
+    <ul class="mt-3 space-y-1 text-sm">
+      {% for name, label, value in checklist %}<li>{% check_mark value _('отмечено') _('не отмечено') %} {{ label }}</li>{% endfor %}
+    </ul>
+    {% if not is_pending %}<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{% translate "Решение принимается, пока профиль на проверке." %}</p>{% endif %}
+  {% endif %}
+</section>
+
+{# --- Выезд на склад и значок (дилеры) --- #}
+{% if kind == "dealer" %}
+<section class="card mt-4" aria-labelledby="visit-title">
+  <h2 id="visit-title" class="text-xl">{% translate "Выезд на склад и значок «Проверенный дилер»" %}</h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% translate "Значок выдаётся только подтверждённому дилеру после выезда, при всех отмеченных пунктах и с датой выезда." %}</p>
+  {% if can_badge %}
+    <form method="post" action="{% url 'panel:verification_visit' profile.pk %}" class="mt-3">
+      {% csrf_token %}
+      <ul class="space-y-2">
+        {% for name, label, value in visit_checklist %}
+          <li><label class="flex min-h-11 items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700">
+            <input type="checkbox" name="{{ name }}" {% if value %}checked{% endif %} class="size-5"> {{ label }}
+          </label></li>
+        {% endfor %}
+      </ul>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        <div class="field mb-0"><label for="visited_at" class="field-label">{% translate "Дата выезда" %}</label>
+          <input id="visited_at" type="date" name="visited_at" value="{{ profile.visited_at|date:'Y-m-d' }}"></div>
+        <div class="field mb-0"><label for="visit_notes" class="field-label">{% translate "Заметки по выезду" %}</label>
+          <textarea id="visit_notes" name="visit_notes" rows="2">{{ profile.visit_notes }}</textarea></div>
+      </div>
+      <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+        {% if badge_ready %}<button type="submit" name="_trust" value="1" class="btn btn-primary px-6">{% ui_icon "shield" "size-5" %} {% translate "Выдать значок" %}</button>{% endif %}
+        <button type="submit" name="_save" value="1" class="btn btn-secondary">{% translate "Сохранить чек-лист выезда" %}</button>
+      </div>
+      {% if not profile.is_verified %}<p class="field-help">{% translate "Сначала подтвердите документы дилера." %}</p>{% endif %}
+    </form>
+    {% if profile.is_trusted %}
+      <form method="post" action="{% url 'panel:verification_untrust' profile.pk %}" class="mt-3"
+            data-confirm="{% translate 'Снять значок «Проверенный дилер»? Товары дилера опустятся в подборе.' %}"
+            data-confirm-button="{% translate 'Снять значок' %}" data-confirm-danger>
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary text-red-700 dark:text-red-300">{% translate "Снять значок" %}</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <ul class="mt-3 space-y-1 text-sm">
+      {% for name, label, value in visit_checklist %}<li>{% check_mark value _('отмечено') _('не отмечено') %} {{ label }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

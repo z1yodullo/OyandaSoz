@@ -1,0 +1,16 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<a href="{% url back_url %}" class="text-sm">← {% translate "Справочник" %}</a>
+<h1 class="mt-2">{{ title }}</h1>
+<form method="post" class="card mt-4 max-w-2xl">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" with form=form %}
+  {% for field in form %}{% include "includes/field.html" with field=field %}{% endfor %}
+  <p class="field-help mb-4">{% translate "Наценка категории меняется в «Настройках» (суперадмин)." %}</p>
+  <button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>
+</form>
+{% endblock %}

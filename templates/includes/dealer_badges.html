@@ -1,0 +1,15 @@
+{% load i18n ratings_tags %}{% comment %}
+  Что снабженец знает о дилере: уровень, рейтинг (обычное среднее + число оценок), «Проверенный дилер».
+  Название фирмы, имя и контакты дилера — НЕ показываются. Параметр: dealer (DealerProfile).
+{% endcomment %}
+<span class="inline-flex flex-wrap items-center gap-1 text-xs">
+  {% if dealer.level %}{% level_badge dealer.level %}{% endif %}
+  {% if dealer.rating_count %}
+    <span class="chip border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-transparent dark:text-slate-300" title="{% translate 'Средняя оценка качества товара от снабженцев' %}">
+      <span class="text-brand-700 dark:text-brand-300" aria-hidden="true">★</span> <span class="tabular-nums">{{ dealer.rating_avg|floatformat:1 }}</span> <span class="font-normal">· {% blocktranslate count n=dealer.rating_count %}{{ n }} оценка{% plural %}{{ n }} оценок{% endblocktranslate %}</span>
+    </span>
+  {% else %}
+    <span class="text-slate-600 dark:text-slate-400">{% translate "пока без оценок" %}</span>
+  {% endif %}
+  {% if dealer.is_trusted %}{% trusted_badge %}{% endif %}
+</span>

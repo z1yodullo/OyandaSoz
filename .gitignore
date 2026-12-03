@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+media/*
+!media/.gitkeep
+private_media/*
+!private_media/.gitkeep
+staticfiles/
+static/dist/
+node_modules/
+.pytest_cache/
+*.sqlite3

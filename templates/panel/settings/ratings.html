@@ -1,0 +1,27 @@
+{% extends "panel/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Рейтинги и уровни" %}{% endblock %}
+
+{% block content %}
+{% include "panel/settings/_tabs.html" %}
+
+<p class="mt-4 text-sm text-slate-600 dark:text-slate-400">
+  {% translate "Trust score = веса × компоненты (каждый от 0 до 1) + бонусы − штрафы, итог 0–100. Рейтинг качества — байесовский: (C·m + сумма оценок) / (C + число оценок), чтобы одна пятёрка не давала 5.0. После сохранения показатели всех дилеров пересчитываются." %}
+</p>
+
+<form method="post" class="mt-4 space-y-4"
+      data-confirm="{% translate 'Сохранить? Уровни дилеров могут измениться, дилеры получат уведомления.' %}">
+  {% csrf_token %}
+  {% include "includes/form_errors.html" with form=form %}
+  {% for title, fields in groups %}
+    <fieldset class="card">
+      <legend class="px-1 text-base font-semibold">{{ title }}</legend>
+      <div class="mt-2 grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4">
+        {% for field in fields %}{% include "includes/field.html" with field=field %}{% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">{% translate "Сохранить" %}</button>
+</form>
+{% endblock %}

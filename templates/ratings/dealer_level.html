@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n ratings_tags %}
+
+{% block title %}{% translate "Мой уровень" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <h1 class="page-title">{% translate "Мой уровень" %}</h1>
+
+  <section class="card">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Текущий уровень" %}</p>
+        <p class="mt-1">{% level_badge dealer.level "text-sm px-3 py-1" %}</p>
+        {% if dealer.level_frozen %}<p class="mt-1 flex gap-1 text-sm text-amber-900 dark:text-amber-300">{% ui_icon "lock" "size-4" %} {% translate "Уровень зафиксирован администрацией." %}</p>{% endif %}
+      </div>
+      <div class="text-right">
+        <p class="text-sm text-slate-600 dark:text-slate-400">{% translate "Уровень доверия" %}
+          {% translate "Число от 0 до 100: оценки покупателей и менеджеров, число заказов, своевременное обновление цен, проверка документов и склада, без отмен по вашей вине." as tip %}{% include "panel/includes/hint.html" with text=tip %}</p>
+        <p class="font-display text-3xl font-bold tabular-nums">{{ breakdown.trust_score }}<span class="text-base font-medium text-slate-600 dark:text-slate-400"> / 100</span></p>
+      </div>
+    </div>
+
+    <dl class="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Оценка качества" %}</dt>
+        <dd class="font-medium">{% if breakdown.rating_count %}{% stars breakdown.rating_avg %} {{ breakdown.rating_avg|floatformat:1 }} · {{ breakdown.rating_count }}{% else %}{% translate "пока нет оценок" %}{% endif %}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Завершённых заказов" %}</dt><dd class="font-medium">{{ breakdown.completed_orders }}</dd></div>
+      <div><dt class="text-slate-600 dark:text-slate-400">{% translate "Скрытых карточек за 90 дней" %}</dt><dd class="font-medium">{{ breakdown.hides_90d }}</dd></div>
+    </dl>
+  </section>
+
+  {% if target_label %}
+  <section class="card mt-4" aria-labelledby="next-title">
+    <h2 id="next-title" class="text-xl">{% blocktranslate with label=target_label %}До уровня «{{ label }}»{% endblocktranslate %}</h2>
+    {# <progress>, а не div с шириной: inline-стили запрещены CSP, динамический класс Tailwind не соберёт #}
+    <progress class="mt-3 h-3 w-full accent-gold-600 dark:accent-gold-500" value="{{ progress }}" max="100"
+              aria-label="{% translate 'Прогресс до следующего уровня' %}">{{ progress }}%</progress>
+    <p class="mt-1 text-right text-sm tabular-nums text-slate-600 dark:text-slate-400">{{ progress }}%</p>
+  </section>
+  {% else %}
+  <section class="card mt-4"><p class="flex items-center gap-2 font-semibold">{% ui_icon "trophy" "size-5 text-brand-700 dark:text-brand-300" %} {% translate "У вас максимальный уровень. Держите планку!" %}</p></section>
+  {% endif %}
+
+  {% if hints %}
+  <section class="card mt-4" aria-labelledby="hints-title">
+    <h2 id="hints-title" class="text-xl">{% translate "Что улучшить" %}</h2>
+    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">{% for h in hints %}<li>{{ h }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <section class="card mt-4" aria-labelledby="score-title">
+    <h2 id="score-title" class="text-xl">{% translate "Из чего складывается уровень доверия" %}</h2>
+    <ul class="mt-2 divide-y divide-slate-200 text-sm dark:divide-slate-700">
+      {% for label, points in breakdown.components.items %}<li class="flex justify-between py-1.5"><span>{{ label }}</span><span class="tabular-nums">+{{ points }}</span></li>{% endfor %}
+      {% for label, points in breakdown.penalties.items %}<li class="flex justify-between py-1.5 text-red-800 dark:text-red-300"><span>{{ label }}</span><span class="tabular-nums">−{{ points }}</span></li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="card mt-4 text-sm" aria-labelledby="levels-title">
+    <h2 id="levels-title" class="text-xl">{% translate "Уровни" %}</h2>
+    <ul class="mt-2 space-y-1">
+      <li>{% level_badge "newcomer" %} — {% translate "после проверки документов" %}</li>
+      <li>{% level_badge "experienced" %} — {% blocktranslate with o=settings.mid_orders r=settings.mid_rating t=settings.mid_trust %}от {{ o }} завершённых заказов, рейтинг от {{ r }}, уровень доверия от {{ t }}{% endblocktranslate %}</li>
+      <li>{% level_badge "expert" %} — {% blocktranslate with o=settings.expert_orders r=settings.expert_rating t=settings.expert_trust d=settings.expert_no_problems_days %}от {{ o }} заказов, рейтинг от {{ r }}, уровень доверия от {{ t }}, значок «Проверенный дилер», {{ d }} дней без проблемных заказов{% endblocktranslate %}</li>
+    </ul>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">{% translate "Рейтинг для уровней учитывает число оценок: одна пятёрка не даёт сразу 5.0. Уровень может и понижаться, если показатели упадут." %}</p>
+    <a href="{% url 'ratings:dealer_reviews' %}" class="btn btn-secondary mt-3">{% translate "Мои оценки" %}</a>
+  </section>
+</div>
+{% endblock %}

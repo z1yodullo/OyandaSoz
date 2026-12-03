@@ -1,0 +1,58 @@
+{% extends "panel/base.html" %}
+{% load i18n panel_tags ratings_tags %}
+
+{% block title %}{% translate "Дилеры и рейтинги" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <h1>{% translate "Дилеры и рейтинги" %}</h1>
+  {% if can_moderate %}<span class="flex gap-2">
+    <a href="{% url 'panel:dealer_reviews' %}{% if flagged %}?flagged=1{% endif %}" class="btn btn-secondary">{% translate "Модерация оценок" %}{% if flagged %} · {% ui_icon "warning" "size-4" %} {{ flagged }}{% endif %}</a>
+    <a href="{% url 'panel:dealer_disputes' %}" class="btn btn-secondary">{% translate "Споры" %}{% if open_disputes %} · {{ open_disputes }}{% endif %}</a>
+  </span>{% endif %}
+</div>
+
+<form method="get" class="card mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
+  <div class="flex-1"><label for="d-q" class="field-label">{% translate "Поиск" %}</label>
+    <input id="d-q" type="search" name="q" value="{{ state.values.q }}" placeholder="{% translate 'Фирма, email, ИНН' %}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800"></div>
+  <div><label for="d-level" class="field-label">{% translate "Уровень" %}</label>
+    <select id="d-level" name="level" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800">
+      <option value="">{% translate "Все" %}</option>{% for v, l in levels %}<option value="{{ v }}" {% if state.values.level == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></div>
+  <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="frozen" value="1" {% if state.values.frozen %}checked{% endif %} class="size-5"> {% translate "Замороженные" %}</label>
+  <input type="hidden" name="sort" value="{{ state.sort }}">
+  <button type="submit" class="btn btn-primary">{% translate "Показать" %}</button>
+  <a href="?reset=1" class="btn btn-secondary">{% translate "Сбросить" %}</a>
+</form>
+
+{% if page.object_list %}
+<div class="card mt-4 overflow-x-auto p-0">
+  <table class="w-full min-w-[44rem] text-left text-sm">
+    <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+      <tr>
+        {% translate "Дилер" as l %}{% include "panel/includes/sort_th.html" with key="name" label=l %}
+        {% translate "Уровень" as l %}{% include "panel/includes/sort_th.html" with key="level" label=l %}
+        {% translate "Trust score" as l %}{% include "panel/includes/sort_th.html" with key="trust" label=l align="right" %}
+        {% translate "Рейтинг" as l %}{% include "panel/includes/sort_th.html" with key="rating" label=l align="right" %}
+        {% translate "Заказов" as l %}{% include "panel/includes/sort_th.html" with key="orders" label=l align="right" %}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+      {% for d in page %}
+        <tr class="hover:bg-brand-50 dark:hover:bg-brand-500/[0.06]">
+          <td class="px-3 py-2"><a href="{% url 'panel:dealer_detail' d.pk %}" class="font-medium">{{ d }}</a>{% if d.is_trusted %} {% trusted_badge True %}{% endif %}<span class="block text-xs text-slate-600 dark:text-slate-400">{{ d.user.email }}</span></td>
+          <td class="whitespace-nowrap px-3 py-2">{% level_badge d.level %}{% if d.level_frozen %} {% ui_icon "lock" "size-4" _("уровень заморожен") %}{% endif %}</td>
+          <td class="px-3 py-2 text-right font-semibold tabular-nums">{{ d.trust_score }}</td>
+          <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{% if d.rating_count %}★ {{ d.rating_avg|floatformat:1 }} <span class="text-xs text-slate-600 dark:text-slate-400">({{ d.rating_count }})</span>{% else %}—{% endif %}</td>
+          <td class="px-3 py-2 text-right tabular-nums">{{ d.completed_orders }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "panel/includes/pager.html" with page=page state=state %}
+{% else %}
+  {% translate "Дилеров не найдено" as t %}{% translate "Измените фильтры." as h %}
+  {% include "panel/includes/empty.html" with title=t text=h %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Страница не найдена" %}{% endblock %}
+
+{% block content %}
+<div class="card mx-auto max-w-lg py-10 text-center">
+  {% include "includes/logo_main.html" with cls="h-[120px]" %}
+  <p class="mt-6 font-display text-5xl font-bold text-brand-700 dark:text-brand-400">404</p>
+  <h1 class="mt-2">{% translate "Страница не найдена" %}</h1>
+  <p class="mt-2 text-slate-600 dark:text-slate-400">{% translate "Возможно, ссылка устарела или товар снят с продажи." %}</p>
+  <div class="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+    {% if user.is_dealer %}
+      <a href="{% url 'listings:dealer_list' %}" class="btn btn-primary">{% translate "Мои товары" %}</a>
+    {% else %}
+      <a href="{% url 'listings:catalog' %}" class="btn btn-primary">{% translate "В каталог" %}</a>
+    {% endif %}
+    <a href="{% url 'core:home' %}" class="btn btn-secondary">{% translate "На главную" %}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% load i18n ui %}
+{# Строка товара в кабинете дилера; кнопка «Всё актуально» обновляет только эту строку (HTMX) #}
+{% with status=listing.catalog_status %}
+<div id="listing-{{ listing.pk }}" class="card flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:p-4">
+  <div class="flex min-w-0 flex-1 gap-3">
+    <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-700">
+      {% include "includes/listing_image.html" with img=listing.display_image alt=listing.title %}
+    </div>
+    <div class="min-w-0">
+      <a href="{% url 'listings:detail' listing.pk %}" class="font-semibold text-slate-900 dark:text-slate-100">{{ listing.title }}</a>
+      <p class="text-sm text-slate-600 dark:text-slate-400">
+        {% translate "Ваша цена" %}: <strong>{{ listing.price|money }}</strong> / {{ listing.product.unit.short_name }}
+      </p>
+      <p class="mt-1 text-xs">
+        <span class="rounded-full px-2 py-0.5 font-medium
+          {% if status.0 == 'active' %}bg-brand-green-100 dark:bg-brand-green-400/15 text-brand-green-800 dark:text-brand-green-300{% elif status.0 == 'stale' %}bg-amber-100 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300{% elif status.0 == 'expired' %}bg-red-100 dark:bg-red-500/15 text-red-800 dark:text-red-300{% else %}bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300{% endif %}">{{ status.1 }}</span>
+        <span class="text-slate-600 dark:text-slate-400">{% translate "подтверждено" %} {{ listing.confirmed_at|date:"d.m.Y H:i" }}</span>
+      </p>
+      {% if not listing.main_photo %}
+        <p class="mt-1 text-xs text-sky-700 dark:text-sky-400">{% ui_icon "camera" "size-4" %} <a href="{% url 'listings:dealer_edit' listing.pk %}">{% translate "Загрузите реальное фото — такие товары чаще заказывают" %}</a></p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <form method="post" action="{% url 'listings:dealer_confirm' listing.pk %}" class="flex-1 sm:flex-none"
+          hx-post="{% url 'listings:dealer_confirm' listing.pk %}" hx-target="#listing-{{ listing.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary w-full">{% ui_icon "check" "size-4" %} {% translate "Всё актуально" %}</button>
+    </form>
+    <a href="{% url 'listings:dealer_edit' listing.pk %}" class="btn btn-secondary" aria-label="{% translate 'Изменить' %}">{% ui_icon "pencil" "size-5" %}</a>
+  </div>
+</div>
+{% endwith %}

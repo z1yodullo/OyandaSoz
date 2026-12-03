@@ -1,0 +1,21 @@
+{% comment %}
+  Тема без «вспышки»: скрипт выполняется в <head> ДО загрузки CSS и сразу ставит класс .dark.
+  Выбор: «auto» (как в системе, по умолчанию) / «light» / «dark». Хранится в localStorage («theme» —
+  тот же ключ и те же значения, что у админки Django), у вошедшего пользователя — ещё и в профиле
+  (data-theme-server на <html>): значение из БД главнее, его копируем в localStorage этого устройства.
+{% endcomment %}
+<meta name="theme-color" content="#FAFAF7" id="theme-color">
+<script nonce="{{ request.csp_nonce }}">
+  (function () {
+    var d = document.documentElement, pref = d.getAttribute("data-theme-server");
+    try {
+      if (pref) { localStorage.setItem("theme", pref); } else { pref = localStorage.getItem("theme"); }
+    } catch (e) {}
+    if (pref !== "light" && pref !== "dark") { pref = "auto"; }
+    var dark = pref === "dark" || (pref === "auto" && !!window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
+    d.classList.toggle("dark", dark);
+    d.setAttribute("data-theme-pref", pref);
+    document.getElementById("theme-color").setAttribute("content", dark ? "#0E1116" : "#FAFAF7");
+  })();
+</script>
